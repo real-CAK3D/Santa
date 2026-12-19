@@ -1,24 +1,16 @@
 {
+  "passcode": "change-me",
   "child_name": "YOUR NIECE'S NAME",
   "child_age": 6,
   "about_child": "Write a few happy facts Santa can 'know' here: favorite toy, pet's name, something she did well this year, her best friend, what she likes to draw.",
-  "from_family": "Someone in her family set this up because they love her very much.",
-
   "ollama_model": "llama3.2:3b",
   "tts_engine": "turbo",
   "voice_file": "voices/santa.wav",
   "exaggeration": 0.65,
   "cfg_weight": 0.35,
   "temperature": 0.8,
-
   "whisper_exe": "G:/Releases/Larder/nukebox/whisper/whisper-server-win32-x64-cpu.exe",
   "whisper_model": "G:/Releases/Larder/nukebox/whisper/ggml-small.bin",
   "whisper_port": 8178,
-
-  "warmup_lines": [
-    "Ho ho ho! Merry Christmas!",
-    "Well hello there! Santa is so happy to talk with you!",
-    "Ho ho ho! Let me think about that for a moment.",
-    "Merry Christmas, and remember, Santa loves you very much!"
-  ]
+  "vision_model": "qwen2.5vl:3b"
 }

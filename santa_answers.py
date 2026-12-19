@@ -27,7 +27,7 @@ def clock(t):
 
 ANSWERS = [
     (["What can we play?", "Can we play a game?", "Let's play a game", "I want to play a game", "What games do you have?", "Can we play?", "Do you want to play?", "I'm bored", "What should we do?", "Will you play with me?"],
-     [["How about a snowball fight?", "Tap the map, and pick Snowballs!"],
+     [["How about a snowball fight?", "Tap the map, and come play in the snow!"],
       ["I love the snowy slide!", "Tap the map, and hop on the sled."],
       ["You could dress me up in silly clothes!", "Look for it on the map."],
       ["Let's play some music on my bells!", "You can find them on the map."],

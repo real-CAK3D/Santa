@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+cache/
+# private: the voice and the child's details never go on GitHub
+voices/
+config.json
+.claude/
+*.wav
+*.mp3

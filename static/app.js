@@ -72,14 +72,25 @@ function trouble(e) {
   else show(e.message, 6000);
 }
 async function turn(fn) { if (busy) return; if (!ready) { show('Santa is napping! You can still play in his room.', 4000); return; } setBusy(true); world.facePlayer(); try { await fn(); } catch (e) { trouble(e); } finally { setBusy(false); } }
-const line = key => who.lines[key] || [];
+// Santa knows many versions of every line. This picks one she hasn't heard, and remembers it for next time.
+let saidBefore = {}; try { saidBefore = JSON.parse(localStorage.getItem('santa-said')) || {}; } catch { /* start fresh */ }
+const one = a => a[Math.random() * a.length | 0];
+function unheard(key, all, id = v => v.join(' ')) {
+  if (!all.length) return undefined; let used = Array.isArray(saidBefore[key]) ? saidBefore[key] : [], left = all.filter(v => !used.includes(id(v)));
+  if (!left.length) { used = used.slice(-1); left = all.filter(v => !used.includes(id(v))); if (!left.length) left = all; }
+  const v = one(left); saidBefore[key] = [...used, id(v)]; localStorage.setItem('santa-said', JSON.stringify(saidBefore)); return v;
+}
+const line = key => unheard(key, who.lines[key] || []) || [];
+// For lines that must start instantly: the next one is always loaded ahead.
+const ahead = {}, load = key => { ahead[key] = line(key); ahead[key].forEach(s => voice(s).catch(() => {})); };
+const instant = key => { if (!ahead[key]?.length) load(key); const v = ahead[key]; load(key); return v; };
 const localNow = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
 // Santa's sentences arrive one by one while he is still thinking of the rest.
 async function* sentences(r) {
   const read = r.body.getReader(), dec = new TextDecoder(); let buf = '';
   for (;;) { const { value, done } = await read.read(); if (done) return; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf('\n\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 2); if (l.startsWith('data: ')) yield JSON.parse(l.slice(6)); } }
 }
-let think = 0; const ponder = () => { const keys = ['think1', 'think2', 'think3']; return line(keys[think++ % 3]); };
+const ponder = () => instant('think');
 async function answer(message, { cover, path = '/api/chat', body } = {}) {
   const parts = []; let ended = false, failed = null, ring = () => {};
   (async () => { try { for await (const s of sentences(await api(path, body || { message, history, now: localNow() }))) { parts.push(s); voice(s).catch(() => {}); ring(); } } catch (e) { failed = e; } ended = true; ring(); })();
@@ -88,10 +99,10 @@ async function answer(message, { cover, path = '/api/chat', body } = {}) {
     if (i < parts.length) {
       const job = voice(parts[i]);
       // Still recording? Fill a long silence with one more short line.
-      if (!i && !filled && await Promise.race([job.then(() => false, () => false), sleep(2600).then(() => true)])) { filled = true; await say(line('more')).catch(() => {}); show('…'); }
+      if (!i && !filled && await Promise.race([job.then(() => false, () => false), sleep(2600).then(() => true)])) { filled = true; await say(instant('more')).catch(() => {}); show('…'); }
       const buf = await job; show(parts[i]); if (/^ho ho ho/i.test(parts[i])) world.jolly(); await play(buf); i++;
     } else if (ended) break;
-    else if (await Promise.race([new Promise(r => { ring = () => r(false); if (i < parts.length || ended) r(false); }), sleep(filled || i ? 1e6 : 2600).then(() => true)])) { filled = true; await say(line('more')).catch(() => {}); show('…'); }
+    else if (await Promise.race([new Promise(r => { ring = () => r(false); if (i < parts.length || ended) r(false); }), sleep(filled || i ? 1e6 : 2600).then(() => true)])) { filled = true; await say(instant('more')).catch(() => {}); show('…'); }
   }
   if (failed && !parts.length) throw failed;
   show(parts.at(-1) || '', 2500);
@@ -104,6 +115,7 @@ function tapped(name) {
   if (name === 'liftoff') return jingle();
   if (name === 'shop') return visit('shop');
   if (name === 'star') return star();
+  if (name === 'pickle' && wish?.to === 'pickle' && !wish.done) return grant();
   if (name === 'icing') nextNote();
   if (name === 'tree' && ++hung % 6 === 0) setTimeout(star, 400);
   if (name === 'bough') return; // the tree itself says when something was hung
@@ -115,9 +127,9 @@ function tapped(name) {
     machine: () => { for (let i = 0; i < 7; i++) tone(150 + i * 40, i * .09, .1, .08, 'sawtooth', 220 + i * 40); bell(1047, .75); }, launch: jingle, board: () => { bell(1319); bell(1568, .14); }, mrsclaus: () => [523, 587, 659, 784, 659].forEach((f, i) => tone(f, i * .24, .3, .07, 'triangle')), oven: () => { bell(1568); bell(1568, .22); }, fed: () => { for (const a of [0, .18, .36]) tone(230, a, .07, .13, 'square', 110); bell(1047, .55); }, nope: () => { tone(330, 0, .16, .08, 'triangle', 280); tone(262, .18, .22, .08, 'triangle', 220); }, packed: () => [523, 659, 784].forEach((f, i) => bell(f, i * .1)), drop: () => tone(900, 0, .5, .06, 'sine', 300), delivered: () => { bell(1047); bell(1319, .1); }, deer: jingle, treedone: jingle, reel: () => [523, 587, 659, 784, 880, 1047].forEach((f, i) => bell(f, i * .12)), topper: () => [1047, 1319, 1568].forEach((f, i) => bell(f, i * .12)), snowman: () => tone(300, 0, .16, .12, 'triangle', 620), pickle: giggle, kettle: () => tone(900, 0, 1.3, .06, 'sine', 1900), flour: () => tone(110, 0, .25, .14, 'triangle', 60), sleeper: () => { tone(140, 0, .6, .12, 'sawtooth', 70); giggle(); }, santa: () => {} })[name]?.();
   if (busy || !ready) { if (!ready && name === 'santa') show('Santa is napping! You can still play in his room.', 4000); return; }
   if (name === 'clock') return turn(() => { const d = new Date(), t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':00', " o'clock"); return say([...line('clock'), `My clock says it is ${t}.`]); });
-  if (name === 'santa') return turn(() => say(['Ho ho ho!']));
+  if (name === 'santa') return turn(() => say(line('santa')));
   // After the first time, only talk about a thing now and then so play isn't interrupted.
-  const n = performance.now(); if (lastSaid[name] && n - lastSaid[name] < (name === 'trip' || name === 'launch' ? 8000 : 45000)) return; lastSaid[name] = n;
+  const n = performance.now(); if (lastSaid[name] && n - lastSaid[name] < (name === 'trip' || name === 'launch' ? 8000 : 22000)) return; lastSaid[name] = n;
   turn(() => say(line(name)));
 }
 const world = createWorld($('#room'), { onTap: tapped, level });
@@ -129,16 +141,28 @@ async function visit(to) {
   world.go(to); room.setAttribute('aria-label', PLACES[to] + '. Tap things to play.'); room.classList.remove('away'); moving = false;
   if (to !== 'room' && ready && !busy && !lastSaid['in ' + to]) { lastSaid['in ' + to] = 1; turn(() => say(line(to))); }
 }
-$('#go').onclick = () => { map.querySelectorAll('[data-to]').forEach(b => b.setAttribute('aria-current', b.dataset.to === world.view)); map.showModal(); };
+$('#go').onclick = () => { showWish(); map.querySelectorAll('[data-to]').forEach(b => b.setAttribute('aria-current', b.dataset.to === world.view)); map.showModal(); };
 map.querySelectorAll('[data-to]').forEach(b => b.onclick = () => visit(b.dataset.to)); $('#closeMap').onclick = () => map.close();
 
 /* ---------- gold stars and the sticker book ---------- */
 const STICKERS = [['🦌', 'Rudolph'], ['🎄', 'Christmas tree'], ['⛄', 'Snowman'], ['🍪', 'Cookie'], ['🎁', 'Present'], ['🧸', 'Teddy bear'], ['🔔', 'Bell'], ['🚂', 'Train'], ['🧦', 'Stocking'], ['❄️', 'Snowflake'], ['🤶', 'Mrs. Claus'], ['🎅', 'Santa']], PER = 3, book = $('#book');
 let stars = Math.max(0, Math.floor(+localStorage.getItem('santa-stars')) || 0); const earned = () => Math.min(STICKERS.length, Math.floor(stars / PER)), showStars = () => { $('#starCount').textContent = stars; $('#stars').setAttribute('aria-label', `${stars} gold stars. Open your sticker book`); }; showStars();
-function star() {
-  const had = earned(); stars++; localStorage.setItem('santa-stars', stars); showStars(); [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * .1));
+function star(n = 1, key = 'star') {
+  if (key === 'star' && wish && !wish.done && wish.to === world.view) return grant();
+  const had = earned(); stars += n; localStorage.setItem('santa-stars', stars); showStars(); [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * .1));
   const s = document.createElement('div'); s.className = 'fly'; s.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-star"/></svg>'; document.body.append(s); s.onanimationend = () => s.remove(); setTimeout(() => s.remove(), 2500);
-  const fresh = earned() > had; if (ready && !busy) turn(() => say(line(fresh ? 'sticker' : 'star' + (1 + stars % 3)))); else if (fresh) show('You got a new sticker!', 3500);
+  const fresh = earned() > had, speak = () => turn(() => say(line(fresh && key === 'star' ? 'sticker' : key)));
+  if (ready && !busy) speak(); else if (ready && key !== 'star') { let tries = 0; const wait = setInterval(() => { if (!busy || ++tries > 40) { clearInterval(wait); if (ready && !busy) speak(); } }, 250); } else if (fresh) show('You got a new sticker!', 3500);
+}
+
+/* ---------- Santa's wish: a different little job each visit, with a surprise at the end ---------- */
+const WISHES = { stable: 'Feed the reindeer', pack: 'Pack the presents', ride: 'Deliver the gifts', kitchen: 'Ice all the cookies', bigtree: 'Hang ornaments on your tree', pickle: 'Find Pickle the elf' };
+const SHOWERS = [['⭐', '🌟', '✨'], ['❄️', '❅', '❆'], ['🍪', '🥛', '🧁'], ['🎁', '🧸', '🪀'], ['❤️', '💚', '💛'], ['🍬', '🍭', '🍫'], ['🔔', '🎄', '🎅'], ['🐧', '⛄', '❄️']]; let wish = null;
+function newWish() { wish = { to: unheard('wish', Object.keys(WISHES), v => v), done: false }; }
+function showWish() { $('#wish').textContent = !wish ? '' : wish.done ? "You made Santa's wish come true!" : `Santa's wish: ${WISHES[wish.to]}`; map.querySelectorAll('[data-to]').forEach(b => b.classList.toggle('wished', !!wish && !wish.done && b.dataset.to === wish.to)); }
+function grant() {
+  wish.done = true; star(2, 'granted'); jingle(); world.jolly(); const sort = unheard('shower', SHOWERS), sky = document.createElement('div'); sky.className = 'shower'; sky.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 36; i++) { const s = document.createElement('span'); s.textContent = one(sort); s.style.cssText = `left:${Math.random() * 100}%;font-size:${1.4 + Math.random() * 1.8}rem;animation-delay:${Math.random() * 2.6}s;animation-duration:${2.6 + Math.random() * 2}s`; sky.append(s); } document.body.append(sky); setTimeout(() => sky.remove(), 7500);
 }
 $('#stars').onclick = () => { const n = earned(); $('#stickers').replaceChildren(...STICKERS.map(([pic, name], i) => { const li = document.createElement('li'); li.className = i < n ? 'have' : ''; li.textContent = i < n ? pic : '?'; li.setAttribute('aria-label', i < n ? name : 'Not found yet'); return li; })); const left = PER - stars % PER; $('#bookNote').textContent = n === STICKERS.length ? 'You found every sticker!' : `${left} more ${left === 1 ? 'star' : 'stars'} for your next sticker`; book.showModal(); };
 $('#closeBook').onclick = () => book.close();
@@ -225,7 +249,7 @@ function doorFor(mode) {
 }
 function showDoor() { ready = false; doorFor('new'); door.classList.remove('gone'); dock.hidden = gear.hidden = $('#side').hidden = noteBtn.hidden = true; }
 function comeIn() { door.classList.add('gone'); dock.hidden = gear.hidden = $('#side').hidden = noteBtn.hidden = false; setMusic(musicOn); }
-async function hello() { who = await (await api('/api/hello')).json(); ready = true; if (who.name) localStorage.setItem('santa-friend', friend = who.name); for (const k of ['think1', 'think2', 'think3', 'more']) line(k).forEach(s => voice(s).catch(() => {})); }
+async function hello() { who = await (await api('/api/hello')).json(); ready = true; if (who.name) localStorage.setItem('santa-friend', friend = who.name); load('think'); load('more'); }
 let retry; function retrySoon() { clearTimeout(retry); retry = setTimeout(async () => { try { await findSanta(); await hello(); show('Santa is awake!', 3000); } catch { if (token) retrySoon(); } }, 75000); }
 $('#other').onclick = () => { nameBox.value = ''; doorFor('switch'); nameBox.focus(); };
 door.onsubmit = async e => {
@@ -235,10 +259,11 @@ door.onsubmit = async e => {
     if (mode === 'new') { token = (await (await api('/api/login', { code: codeBox.value, name })).json()).token; localStorage.setItem('santa-token', token); } else if (mode === 'switch') await api('/api/me', { name });
     await hello(); codeBox.value = ''; history = []; msg.textContent = ''; comeIn(); world.wave();
     // "Who do I have here?" plays while her name is being recorded for the first time.
-    turn(async () => { line('found').forEach(s => voice(s).catch(() => {})); await say(line('hello')); world.jolly(); await say(line('found')); });
+    newWish();
+    turn(async () => { const found = line('found'), job = line('wish_' + wish.to); [...found, ...job].forEach(s => voice(s).catch(() => {})); await say(line('hello')); world.jolly(); await say(found); await say(job); });
   } catch (err) {
     const off = err.offline || err.message === 'offline'; base = '';
-    if (off && mode === 'back') { msg.textContent = ''; comeIn(); trouble(err); }
+    if (off && mode === 'back') { msg.textContent = ''; comeIn(); newWish(); trouble(err); }
     else msg.textContent = off ? "Santa's PC is off right now. Start Santa on the PC, then try again." : door.dataset.mode !== mode ? 'Please type the passcode again.' : err.message;
   } finally { $('#knock').disabled = false; }
 };

@@ -47,6 +47,12 @@ Tap **Let's play** to open the map. Games earn gold stars, and every 3 stars is 
 Pickle the elf hides in most places. Nobody can lose, and stars, stickers and the tree are saved only on that phone.
 The music button turns the carols on or off. The app plays them itself from old songs that belong to everyone.
 
+## Every visit is different
+
+Santa has several versions of nearly everything he says. Her phone remembers which ones she has heard, so he doesn't
+repeat himself until she has heard them all. Each visit he also makes a wish, such as feeding the reindeer or finding Pickle.
+When she does it she gets 2 stars and a surprise. The North Pole news behind his AI answers changes too.
+
 ## Answers
 
 Common questions have ready-made answers in `santa_answers.py`, so Santa replies at once. The AI writes the rest.

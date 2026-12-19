@@ -9,6 +9,7 @@ import hashlib
 import hmac
 import io
 import json
+import random
 import re
 import secrets
 import subprocess
@@ -29,7 +30,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from santa_answers import ANSWERS
-from santa_lines import lines_for
+from santa_lines import NEWS, lines_for
 
 ROOT = Path(__file__).parent
 CACHE = ROOT / "cache"
@@ -88,6 +89,17 @@ waiting, waiting_lock, last_live = {}, threading.Lock(), 0.0
 
 def recording(text):
     return CACHE / (hashlib.sha1(f"{text}|{VOICE}|{cfg['temperature']}".encode()).hexdigest() + ".wav")
+
+
+def is_ready(text):
+    """Already recorded, or being recorded right now."""
+    words = after_ho(clean(text))[1]
+    return not words or clean(text) in waiting or recording(words).exists()
+
+
+def ready_ones(versions):
+    """New lines take a while to record. Until then, only offer the ones that can play at once."""
+    return [v for v in versions if all(is_ready(s) for s in v)] or [random.choice(versions)]
 
 
 def after_ho(text):
@@ -185,6 +197,7 @@ What Santa knows right now:
 - Last Christmas the sleigh ride around the world took 31 hours, racing the sunrise.
 - Santa checks the naughty and nice list twice. {name} is on the NICE list. The only one on the naughty list is Pickle the elf, who ate the gingerbread doors and said sorry. Never say or hint that she is naughty or could lose her presents.
 - The elves helping today are Pickle, Button and Tinsel.
+- Today's news from the North Pole, to mention only if it fits: {kid.get("news", "")}
 - {day_facts(now)}"""
 
 
@@ -243,6 +256,8 @@ _saved = json.loads(SESSIONS.read_text(encoding="utf-8")) if SESSIONS.exists() e
 sessions = _saved if isinstance(_saved, dict) else {d: "" for d in _saved}  # token digest -> child's name
 door_lock = threading.Lock()
 bad_tries = []
+todays_news = {}  # token digest -> what is happening at the North Pole this visit
+new_lines = threading.Event()
 MAX_TRIES, LOCK_SECONDS = 8, 15 * 60
 
 
@@ -259,7 +274,10 @@ def family(request: Request):
         raise HTTPException(401, "passcode needed")
     request.state.digest = _digest(token)
     last_live = time.time()
-    return kid_called(sessions[request.state.digest])
+    digest = request.state.digest
+    if digest not in todays_news:
+        todays_news[digest] = random.choice(NEWS)
+    return {**kid_called(sessions[digest]), "news": todays_news[digest]}
 
 
 def tidy_name(name):
@@ -277,12 +295,13 @@ def save_sessions():
 
 
 def learn_name(name):
-    """Record the lines with her name right away, the greeting first."""
+    """Record one greeting with her name right away. The rest follow in the background."""
     if name:
+        lines = lines_for(name)
         for key in ("found", "nice"):
-            for text in lines_for(name)[key]:
-                if name in text:
-                    speak_soon(clean(text))
+            for text in random.choice(ready_ones(lines[key])):
+                speak_soon(clean(text))
+        new_lines.set()
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -377,7 +396,7 @@ def ask_santa(msgs, most=2):
 
     with requests.post("http://localhost:11434/api/chat", json={
         "model": c["ollama_model"], "messages": msgs, "stream": True, "keep_alive": "60m",
-        "options": {"temperature": 0.7, "num_predict": 80, "num_ctx": 4096, "num_thread": 5},
+        "options": {"temperature": 0.85, "num_predict": 80, "num_ctx": 4096, "num_thread": 5},
     }, timeout=90, stream=True) as r:
         r.raise_for_status()
         for row in r.iter_lines():
@@ -433,16 +452,24 @@ def gist(text):
     return frozenset(out)
 
 
+last_answer = {}
 KNOWN = {gist(q): a for qs, a in ANSWERS for q in qs if gist(q)}
 
 
 def known_answer(message, history, now):
+    """One of the recorded answers, chosen at random but never one she has already heard in this chat."""
     said = KNOWN.get(gist(message))
-    if said is None or callable(said):
-        return said(now) if said else None
-    if any(said[0] in str(h.get("content", "")) for h in history if isinstance(h, dict)):
-        return None  # already told her that; let the AI say something new
-    return said
+    if said is None:
+        return None
+    told = " ".join(str(h.get("content", "")) for h in history if isinstance(h, dict))
+    versions = said(now) if callable(said) else said
+    fresh = [v for v in versions if v[0] not in told]
+    if not fresh:
+        return random.choice(versions) if callable(said) else None  # let the AI say something new
+    last = last_answer.get(gist(message))
+    pick = random.choice([v for v in ready_ones(fresh) if v[0] != last] or ready_ones(fresh))
+    last_answer[gist(message)] = pick[0]
+    return pick
 
 
 def clock_time(now):
@@ -458,9 +485,10 @@ def history_msgs(history):
 
 
 @app.get("/api/hello")
-def hello(kid=Depends(family)):
+def hello(request: Request, kid=Depends(family)):
+    kid["news"] = todays_news[request.state.digest] = random.choice(NEWS)
     threading.Thread(target=warm_up, args=(kid,), daemon=True).start()
-    return {**kid, "ears": bool(whisper_proc), "lines": lines_for(kid["name"])}
+    return {**kid, "ears": bool(whisper_proc), "lines": {k: ready_ones(v) for k, v in lines_for(kid["name"]).items()}}
 
 
 def warm_up(kid):
@@ -585,8 +613,8 @@ def record_lines():
     while True:
         now = datetime.now()
         names = {n for n in sessions.values() if n} | {""}
-        todo = [clean(t) for n in sorted(names) for parts in lines_for(n).values() for t in parts]
-        todo += [s for _, a in ANSWERS for s in (a(now) if callable(a) else a) if not re.search(r"clock says", s)]
+        todo = [clean(t) for n in sorted(names) for versions in lines_for(n).values() for v in versions for t in v]
+        todo += [s for _, a in ANSWERS for v in (a(now) if callable(a) else a) for s in v if not re.search(r"clock says", s)]
         for text in todo:
             if text in done:
                 continue
@@ -595,7 +623,8 @@ def record_lines():
             speak_soon(text, live=False).result()
             done.add(text)
         print("Santa's everyday lines are all recorded.", flush=True)
-        time.sleep(1800)  # later: new names, and tomorrow's count of sleeps
+        new_lines.wait(1800)  # later: new names, and tomorrow's count of sleeps
+        new_lines.clear()
 
 
 threading.Thread(target=record_lines, daemon=True).start()

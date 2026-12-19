@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 import requests
 import soundfile as sf
-from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -197,6 +197,7 @@ What Santa knows right now:
 - Last Christmas the sleigh ride around the world took 31 hours, racing the sunrise.
 - Santa checks the naughty and nice list twice. {name} is on the NICE list. The only one on the naughty list is Pickle the elf, who ate the gingerbread doors and said sorry. Never say or hint that she is naughty or could lose her presents.
 - The elves helping today are Pickle, Button and Tinsel.
+- If she wants to play, she can tap Let's play: snowball fight, snow slide, matching pictures, bells, dress up Santa, drawing, reindeer, sleigh ride.
 - Today's news from the North Pole, to mention only if it fits: {kid.get("news", "")}
 - {day_facts(now)}"""
 
@@ -529,6 +530,9 @@ def read_upload(f, limit):
 LOOK_PROMPT = "Describe the main thing in this photo and its colors. If there is a person, describe their clothes."
 
 
+DRAW_PROMPT = "This is a child's drawing. Name what is drawn and the colors that were used."
+
+
 @app.post("/api/glasses", dependencies=[Depends(family)])
 def glasses():
     """Wake the photo AI while she is still taking the picture."""
@@ -543,17 +547,24 @@ def glasses():
 
 
 @app.post("/api/look")
-def look(photo: UploadFile = File(...), kid=Depends(family)):
-    """She shows Santa a photo. It is read on this PC and never saved."""
+def look(photo: UploadFile = File(...), drawing: bool = Form(False), about: str = Form("", max_length=60), kid=Depends(family)):
+    """She shows Santa a photo or a picture she drew. It is read on this PC and never saved."""
     img = base64.b64encode(read_upload(photo, 4_000_000)).decode()
     r = requests.post("http://localhost:11434/api/chat", json={
         "model": load_config()["vision_model"], "stream": False, "keep_alive": "5m",
-        "messages": [{"role": "user", "content": LOOK_PROMPT, "images": [img]}],
+        "messages": [{"role": "user", "content": DRAW_PROMPT if drawing else LOOK_PROMPT, "images": [img]}],
         "options": {"temperature": 0.1, "num_predict": 45, "num_ctx": 2048},
     }, timeout=90)
     if not r.ok:
         raise HTTPException(503, "Santa couldn't see the picture. Try again in a minute.")
     seen = clean(r.json()["message"]["content"])
+    if drawing:
+        what = f"It is a drawing of {clean(about)}. " if about else ""
+        return sse(ask_santa([
+            {"role": "system", "content": santa_system_prompt(kid)},
+            {"role": "user", "content": f"(She holds up a picture she drew and colored for Santa. {what}What it looks like: {seen})\n"
+             "Tell her what you love about her picture, in two very short sentences. Name one thing in it and one color. "
+             "Say you will hang it above your fireplace. Only mention things listed above."}]))
     return sse(ask_santa([
         {"role": "system", "content": santa_system_prompt(kid)},
         {"role": "user", "content": f"(She holds up a photo for Santa to see. What the photo shows: {seen})\n"

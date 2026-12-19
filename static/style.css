@@ -38,8 +38,8 @@ button { cursor:pointer; border:0; }
 #stars svg { width:30px; }
 .fly { position:fixed; z-index:3; left:50%; top:42%; width:150px; margin:-75px; pointer-events:none; animation:fly 1.7s cubic-bezier(.5,0,.3,1) forwards; }
 @keyframes fly { 0% { transform:scale(0) rotate(-90deg); } 30%, 55% { transform:scale(1) rotate(0); } 100% { left:50px; top:250px; transform:scale(.15) rotate(180deg); opacity:.4; } }
-#map, #book { background:var(--milk); border-radius:28px; padding:22px 18px; text-align:center; max-height:94vh; overflow:auto; }
-#cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+#map, #book, #draw { background:var(--milk); border-radius:28px; padding:22px 18px; text-align:center; max-height:94vh; overflow:auto; }
+#cards { display:grid; grid-template-columns:repeat(3, 1fr); gap:11px; margin-bottom:16px; }
 #wish { margin:0 0 14px; font-weight:700; }
 #cards button.wished { outline:4px solid #e0a52e; animation:wished 1.4s ease-in-out infinite; }
 @keyframes wished { 50% { transform:scale(1.04); } }
@@ -51,13 +51,25 @@ button { cursor:pointer; border:0; }
 #cards button:active { transform:translateY(4px); box-shadow:0 1px 0 #d3b376; }
 #cards button[aria-current=true] { outline:4px solid var(--pine); }
 #cards .wide { grid-column:1 / -1; grid-template-columns:auto auto; justify-content:center; justify-items:start; column-gap:14px; } #cards .wide svg { grid-row:span 2; } #cards .wide b { align-self:end; }
-#cards svg { width:56px; } #cards b { font-weight:800; font-size:1.1rem; } #cards span { font-weight:500; font-size:.92rem; }
-#stickers { list-style:none; margin:0 0 18px; padding:0; display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+#cards svg { width:50px; } #cards b { font-weight:800; font-size:1rem; } #cards .wide svg { width:56px; } #cards .wide b { font-size:1.2rem; } #cards span { font-weight:500; font-size:.92rem; }
+#stickers { list-style:none; margin:0 0 18px; padding:0; display:grid; grid-template-columns:repeat(5, 1fr); gap:9px; }
 #stickers li { aspect-ratio:1; display:grid; place-items:center; border-radius:50%; font-size:1.6rem; font-weight:800; color:#b99a62; border:3px dashed #d3b376; }
-#stickers li.have { font-size:2.5rem; border:0; background:#fff; box-shadow:0 3px 0 #d3b376; rotate:-5deg; }
+#stickers li.have { font-size:2rem; border:0; background:#fff; box-shadow:0 3px 0 #d3b376; rotate:-5deg; }
 #stickers li.have:nth-child(even) { rotate:6deg; }
 #bookNote { margin:0 0 14px; font-weight:700; }
-@media (max-height:520px) { #side { top:12px; gap:10px; } #cards { grid-template-columns:repeat(3, 1fr); } }
+@media (max-height:520px) { #side { top:12px; gap:10px; } #cards { grid-template-columns:repeat(6, 1fr); } }
+#draw { max-width:min(480px, 94vw, 62vh); padding:16px 14px; }
+#draw h2 { font-size:1.5rem; margin-bottom:8px; }
+#easel { position:relative; aspect-ratio:1; border-radius:14px; overflow:hidden; border:5px solid #c98f4e; background:#fff; }
+#easel canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
+#paints, #stamps { display:grid; gap:6px; margin-top:10px; }
+#paints { grid-template-columns:repeat(10, 1fr); } #stamps { grid-template-columns:repeat(6, 1fr); }
+#draw #paints button { aspect-ratio:1; padding:0; border-radius:50%; border:2px solid #c9a979; }
+#draw #stamps button { padding:.15em 0 .05em; font-size:1.5rem; background:#f2dfb6; }
+#draw [aria-pressed=true] { outline:4px solid var(--pine); outline-offset:1px; }
+#draw .row { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:12px 0 10px; }
+#draw .row button { padding:.6em .2em .5em; background:#f2dfb6; color:var(--ink); }
+#showDraw { width:100%; font-size:1.2rem; }
 #snap { position:fixed; margin:0; left:16px; bottom:calc(178px + env(safe-area-inset-bottom)); width:128px; padding:7px 7px 22px; background:#fff; rotate:-5deg; box-shadow:0 6px 16px #0009; }
 #snap img { display:block; width:100%; aspect-ratio:1; object-fit:cover; }
 

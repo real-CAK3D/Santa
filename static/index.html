@@ -41,6 +41,12 @@
   <g id="i-stable"><path d="M15 15C9 13 8 8 8 4m4 9c-4 0-7-1-9-4m30 6c6-2 7-7 7-11m-4 9c4 0 7-1 9-4" fill="none" stroke="#8a5a36" stroke-width="3" stroke-linecap="round"/><path d="M12 20c0-7 5-9 12-9s12 2 12 9c0 10-5 24-12 24S12 30 12 20z" fill="#b57a4a"/><circle cx="18" cy="22" r="2.4" fill="#1a1210"/><circle cx="30" cy="22" r="2.4" fill="#1a1210"/><circle cx="24" cy="36" r="5.5" fill="#e0141e"/></g>
   <g id="i-pack"><path d="M6 20h36v23H6z" fill="#c21f35"/><path d="M4 13h40v9H4z" fill="#dd3b4c"/><path d="M20 13h8v30h-8z" fill="#ffd36a"/><path d="M24 13C14 14 10 4 16 4s8 9 8 9 2-9 8-9 2 10-8 9z" fill="none" stroke="#ffd36a" stroke-width="3.5"/></g>
   <g id="i-ride"><path d="M5 10c0 16 5 20 12 20h17c7 0 9-6 8-14-3 5-7 6-12 6H20C12 22 11 14 5 10z" fill="#c21f35"/><path d="M6 38h32c5 0 7-3 6-7M15 31v7M32 31v7" fill="none" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/><path d="M18 8h11v13H18z" fill="#2f8a4e"/><path d="M22 8h3v13h-3z" fill="#ffd36a"/></g>
+  <g id="i-snow"><circle cx="17" cy="32" r="12" fill="#fff" stroke="#a9c4e4" stroke-width="2"/><circle cx="34" cy="35" r="9" fill="#fff" stroke="#a9c4e4" stroke-width="2"/><circle cx="31" cy="15" r="9" fill="#fff" stroke="#a9c4e4" stroke-width="2"/><path d="M6 12l8 4M9 4l7 7M20 3l2 7" stroke="#3d78d6" stroke-width="3" stroke-linecap="round"/></g>
+  <g id="i-slide"><path d="M2 20 46 38v8H2z" fill="#fff" stroke="#a9c4e4" stroke-width="2"/><path d="M9 20l26 11c4 2 8 1 9-4" fill="none" stroke="#c21f35" stroke-width="4" stroke-linecap="round"/><ellipse cx="22" cy="15" rx="8" ry="10" fill="#26303f"/><ellipse cx="24" cy="17" rx="5" ry="7" fill="#fff"/><circle cx="25" cy="9" r="1.6" fill="#26303f"/><path d="M28 10l7 2-7 3z" fill="#f39a2b"/></g>
+  <g id="i-match"><rect x="3" y="9" width="23" height="30" rx="4" fill="#c21f35" transform="rotate(-8 14 24)"/><path d="M13 10v29M4 25h22" stroke="#ffd36a" stroke-width="4" transform="rotate(-8 14 24)"/><rect x="22" y="9" width="23" height="30" rx="4" fill="#fff" stroke="#d3b376" stroke-width="2" transform="rotate(7 33 24)"/><path d="M34 15l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z" fill="#ffc861" stroke="#d9912b"/></g>
+  <g id="i-bells"><path d="M24 6c-11 0-9 16-15 26h30C33 22 35 6 24 6z" fill="#f0b23c"/><path d="M8 32h32v5H8z" fill="#d9912b"/><circle cx="24" cy="41" r="4.5" fill="#8a5a1e"/><circle cx="24" cy="5" r="3" fill="#d9912b"/><path d="M4 12c-2 4-2 8 0 12M44 12c2 4 2 8 0 12" fill="none" stroke="#a5121f" stroke-width="3" stroke-linecap="round"/></g>
+  <g id="i-dress"><path d="M11 16h26l-1 5H12z" fill="#c21f35"/><path d="M14 3h20v14H14z" fill="#26303f"/><path d="M7 17h34v4H7z" fill="#26303f"/><path d="M14 12h20v4H14z" fill="#c21f35"/><path d="M24 35 9 27v16zM24 35l15-8v16z" fill="#3d78d6"/><circle cx="24" cy="35" r="4" fill="#ffd36a"/></g>
+  <g id="i-draw"><path d="M24 5C11 5 3 14 3 25s9 18 18 18c5 0 4-4 3-6-2-5 1-8 6-8h7c5 0 8-3 8-7C45 11 35 5 24 5z" fill="#d9a066"/><circle cx="14" cy="20" r="4" fill="#d8283a"/><circle cx="24" cy="13" r="4" fill="#f2c230"/><circle cx="35" cy="18" r="4" fill="#3f9a45"/><circle cx="13" cy="31" r="4" fill="#2f7fc0"/></g>
 </defs></svg>
 <div id="side" hidden>
   <button id="go"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z" fill="#fff7e8"/><path d="M17 7v29M31 12v29" stroke="#d9a441" stroke-width="2.5"/><path d="M11 30c5-9 9 3 14-6s6-6 11-8" fill="none" stroke="#a5121f" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/></svg><span>Let's play</span></button>
@@ -63,14 +69,29 @@
   <p id="wish"></p>
   <div id="cards">
     <button data-to="bigtree" class="wide"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-bigtree"/></svg><b>My Christmas tree</b><span>Add ornaments and lights</span></button>
-    <button data-to="room"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-room"/></svg><b>Santa's room</b><span>Play with his things</span></button>
-    <button data-to="stable"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-stable"/></svg><b>Reindeer</b><span>Feed them snacks</span></button>
-    <button data-to="pack"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pack"/></svg><b>Presents</b><span>Pack the toys</span></button>
-    <button data-to="ride"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-ride"/></svg><b>Sleigh ride</b><span>Deliver the gifts</span></button>
-    <button data-to="kitchen"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-kitchen"/></svg><b>Kitchen</b><span>Ice the cookies</span></button>
-    <button data-to="shop"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-shop"/></svg><b>Workshop</b><span>Watch the elves</span></button>
+    <button data-to="room"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-room"/></svg><b>Santa's room</b></button>
+    <button data-to="stable"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-stable"/></svg><b>Reindeer</b></button>
+    <button data-to="pack"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pack"/></svg><b>Presents</b></button>
+    <button data-to="ride"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-ride"/></svg><b>Sleigh ride</b></button>
+    <button data-to="kitchen"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-kitchen"/></svg><b>Kitchen</b></button>
+    <button data-to="shop"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-shop"/></svg><b>Workshop</b></button>
+    <button data-to="snow"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-snow"/></svg><b>Snowballs</b></button>
+    <button data-to="slide"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-slide"/></svg><b>Snow slide</b></button>
+    <button data-to="match"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-match"/></svg><b>Match up</b></button>
+    <button data-to="bells"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-bells"/></svg><b>Bells</b></button>
+    <button data-to="dress"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-dress"/></svg><b>Dress up</b></button>
+    <button data-to="draw"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-draw"/></svg><b>Draw</b></button>
   </div>
   <button id="closeMap">Stay here</button>
+</dialog>
+
+<dialog id="draw" aria-label="Draw for Santa">
+  <h2>Draw for Santa</h2>
+  <div id="easel"><canvas id="paper" aria-hidden="true"></canvas><canvas id="outline" role="img"></canvas></div>
+  <div id="paints" role="group" aria-label="Colors"></div>
+  <div id="stamps" role="group" aria-label="Stamps"></div>
+  <div class="row"><button id="undo">Undo</button><button id="newPage">New page</button><button id="closeDraw">Close</button></div>
+  <button id="showDraw">Show Santa</button>
 </dialog>
 
 <dialog id="book" aria-label="Sticker book">

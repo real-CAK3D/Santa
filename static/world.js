@@ -6,6 +6,7 @@ import { createShop } from './shop.js';
 import { createKitchen } from './kitchen.js';
 import { createStable, createPacking, createRide } from './games.js';
 import { createTree } from './tree.js';
+import { createSnow, createMatch, createBells, createSlide, createDress } from './play.js';
 
 export function createWorld(canvas, { onTap, level }) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -188,18 +189,27 @@ export function createWorld(canvas, { onTap, level }) {
   // ---------- new toys ----------
   const fun = addFun({ scene, tap, ticks, hearth, onEvent: onTap });
 
+  // ---------- her own drawing, framed above the fireplace ----------
+  let art = null;
+  function hang(url) {
+    const pic = new Image(); pic.onload = () => {
+      if (!art) { const g = new T.Group(); g.position.set(0, 4.05, .2); g.rotation.z = -.03; hearth.add(g); box(1.16, 1.16, .07, gold, 0, 0, 0, g); box(1.02, 1.02, .02, mat(0xfff7e8, .9), 0, 0, .035, g); art = mesh(new T.PlaneGeometry(.92, .92), new T.MeshStandardMaterial({ roughness: .9 }), 0, 0, .05, g); art.castShadow = false; let hop = 0; ticks.push((t, dt) => { hop = Math.max(0, hop - dt); g.rotation.z = -.03 + Math.sin(t * 9) * hop * .12; }); tap(g, 'art', () => { hop = 1; }); }
+      art.material.map?.dispose(); art.material.map = canvasTex(448, 448, c => c.drawImage(pic, 0, 0, 448, 448)); art.material.needsUpdate = true;
+    }; pic.src = url;
+  }
+
   // ---------- camera: swipe to look around ----------
   let pan = still ? 0 : -4.2, panTo = 0, intro = still ? 0 : 1, lim = 4, camZ = 9, vel = 0;
   function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h, false); cam.aspect = w / h; const tall = cam.aspect < .8; cam.fov = tall ? 44 : 36; camZ = tall ? 9.4 : 10.2; cam.updateProjectionMatrix(); const half = Math.tan(cam.fov * Math.PI / 360) * (camZ + 1) * cam.aspect; lim = Math.max(.4, 6.1 - half); cam.position.y = tall ? 2.25 : 2.7; }
   new ResizeObserver(size).observe(canvas); size();
   const ray = new T.Raycaster(), m2 = new T.Vector2(); let down = null;
-  const builders = { shop: createShop, kitchen: createKitchen, stable: createStable, pack: createPacking, ride: createRide, bigtree: createTree }, places = { room: { scene, ticks, tappable, sparkle } }, seen = {}; let view = 'room', here = places.room;
+  const builders = { shop: createShop, kitchen: createKitchen, stable: createStable, pack: createPacking, ride: createRide, bigtree: createTree, snow: createSnow, match: createMatch, bells: createBells, slide: createSlide, dress: createDress }, places = { room: { scene, ticks, tappable, sparkle } }, seen = {}; let view = 'room', here = places.room;
   const norm = e => { const b = canvas.getBoundingClientRect(); return m2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height * 2 - 1)); };
-  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, pan: panTo, moved: false }; vel = 0; if (here.drags) { ray.setFromCamera(norm(e), cam); const h = ray.intersectObjects(here.drags.filter(o => o.visible), true)[0]; let o = h?.object; while (o && !o.userData.drag) o = o.parent; if (o && o.userData.drag.start()) down.held = o.userData.drag; } canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { const n = norm(e); aim.set(T.MathUtils.clamp(n.x - pan * -.12, -1, 1), T.MathUtils.clamp(n.y - .15, -1, 1)); if (!down) return; const dx = e.clientX - down.x; if (Math.hypot(dx, e.clientY - down.y) > 9) down.moved = true; if (down.held) { if (down.moved) down.held.move(spot(e, down.held.z + .15)); return; } if (down.moved && !here.still) { intro = 0; panTo = T.MathUtils.clamp(down.pan - dx * .011, -lim, lim); } });
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, pan: panTo, moved: false }; vel = 0; here.steer?.(spot(e, -1.2).x); if (here.drags) { ray.setFromCamera(norm(e), cam); const h = ray.intersectObjects(here.drags.filter(o => o.visible), true)[0]; let o = h?.object; while (o && !o.userData.drag) o = o.parent; if (o && o.userData.drag.start()) down.held = o.userData.drag; } canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { const n = norm(e); aim.set(T.MathUtils.clamp(n.x - pan * -.12, -1, 1), T.MathUtils.clamp(n.y - .15, -1, 1)); here.steer?.(spot(e, -1.2).x); if (!down) return; const dx = e.clientX - down.x; if (Math.hypot(dx, e.clientY - down.y) > 9) down.moved = true; if (down.held) { if (down.moved) down.held.move(spot(e, down.held.z + .15)); return; } if (down.moved && !here.still) { intro = 0; panTo = T.MathUtils.clamp(down.pan - dx * .011, -lim, lim); } });
   canvas.addEventListener('pointercancel', () => { down?.held?.drop(new T.Vector3(0, -9, 0)); down = null; });
   const spot = (e, z) => { ray.setFromCamera(norm(e), cam); return ray.ray.at((z - ray.ray.origin.z) / ray.ray.direction.z, new T.Vector3()); };
-  canvas.addEventListener('pointerup', e => { const d0 = down; down = null; if (!d0) return; if (d0.held) { d0.moved ? d0.held.drop(spot(e, d0.held.z + .15), ray) : d0.held.tap(); return; } if (here.anywhere) { here.anywhere(); return; } if (d0.moved) return; ray.setFromCamera(norm(e), cam); const hit = ray.intersectObjects(here.tappable, true)[0]; if (!hit) return; let o = hit.object; while (o && !o.userData.tap) o = o.parent; if (!o) return; const res = o.userData.tap.fn(hit); if (res !== false) { if (o.userData.tap.name !== 'orb' && o.userData.tap.name !== 'tree' && o.userData.tap.name !== 'bough') here.sparkle(hit.point.x, hit.point.y, hit.point.z + .2); onTap(o.userData.tap.name); } });
+  canvas.addEventListener('pointerup', e => { const d0 = down; down = null; if (!d0) return; if (d0.held) { d0.moved ? d0.held.drop(spot(e, d0.held.z + .15), ray) : d0.held.tap(); return; } if (here.anywhere) { ray.setFromCamera(norm(e), cam); here.anywhere(ray.ray); return; } if (d0.moved) return; ray.setFromCamera(norm(e), cam); const hit = ray.intersectObjects(here.tappable, true)[0]; if (!hit) return; let o = hit.object; while (o && !o.userData.tap) o = o.parent; if (!o) return; const res = o.userData.tap.fn(hit); if (res !== false) { if (o.userData.tap.name !== 'orb' && o.userData.tap.name !== 'tree' && o.userData.tap.name !== 'bough') here.sparkle(hit.point.x, hit.point.y, hit.point.z + .2); onTap(o.userData.tap.name); } });
 
   const timer = new T.Timer(); let slow = 0, frames = 0;
   renderer.setAnimationLoop(now => { timer.update(now); const raw = timer.getDelta(), dt = Math.min(.05, raw), t = timer.getElapsed(); pan += (panTo - pan) * (1 - Math.exp(-Math.min(raw, .3) * (intro ? 1.5 : 7))); pan = T.MathUtils.clamp(pan, -Math.max(lim, 4.2), Math.max(lim, 4.2)); cam.position.x = pan; cam.position.z = camZ; cam.lookAt(pan * .97, cam.aspect < .8 ? 2.2 : 2.15, 0); for (const f of here.ticks) f(t, dt); renderer.render(here.scene, cam);
@@ -208,5 +218,5 @@ export function createWorld(canvas, { onTap, level }) {
 
   // Going between the rooms. Each is built on the first visit and remembers where she was looking.
   function go(to) { if (to === view) return; places[to] ??= builders[to]({ environment: scene.environment, onEvent: onTap }); seen[view] = panTo; view = to; here = places[to]; intro = 0; vel = 0; pan = panTo = T.MathUtils.clamp(seen[to] || 0, -lim, lim); }
-  return { go, get view() { return view; }, stats: () => renderer.info.render, lookAt: x => { intro = 0; panTo = T.MathUtils.clamp(x, -lim, lim); }, flySleigh: () => { fly = 0; }, jolly: () => { jolly = 1.7; }, wave: () => { wave = 1.8; }, facePlayer: () => aim.set(0, 0) };
+  return { go, hang, get view() { return view; }, stats: () => renderer.info.render, lookAt: x => { intro = 0; panTo = T.MathUtils.clamp(x, -lim, lim); }, flySleigh: () => { fly = 0; }, jolly: () => { jolly = 1.7; }, wave: () => { wave = 1.8; }, facePlayer: () => aim.set(0, 0) };
 }

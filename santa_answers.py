@@ -26,6 +26,12 @@ def clock(t):
 
 
 ANSWERS = [
+    (["What can we play?", "Can we play a game?", "Let's play a game", "I want to play a game", "What games do you have?", "Can we play?", "Do you want to play?", "I'm bored", "What should we do?", "Will you play with me?"],
+     [["How about a snowball fight?", "Tap the map, and pick Snowballs!"],
+      ["I love the snowy slide!", "Tap the map, and hop on the sled."],
+      ["You could dress me up in silly clothes!", "Look for it on the map."],
+      ["Let's play some music on my bells!", "You can find them on the map."],
+      ["Will you draw a picture for me?", "I will hang it above my fireplace!"]]),
     (["How many days until Christmas?", "How long until Christmas?", "When is Christmas?", "How many sleeps until Christmas?", "Is it almost Christmas?", "How many days left until Christmas?", "How long is it until Christmas?", "When is Christmas coming?"], sleeps),
     (["What time is it?", "What's the time?", "Can you tell me the time?", "What time is it at the North Pole?", "What is the time?", "What time is it there?"], clock),
     (["What do your reindeer eat?", "What do reindeer like to eat?", "What does Rudolph eat?", "Do reindeer eat carrots?", "What do reindeer eat?", "What do you feed your reindeer?", "What do you feed the reindeer?", "What do the reindeer like?"],

@@ -43,8 +43,14 @@ Tap **Let's play** to open the map. Games earn gold stars, and every 3 stars is 
 | Sleigh ride | Tap to drop presents down the chimneys |
 | Kitchen | Ice cookies with Mrs. Claus |
 | Workshop | Watch the elves make presents and load the sleigh |
+| Snowballs | Throw snowballs at the elves when they pop up. Sometimes they throw one back |
+| Snow slide | Steer the sled to catch treats and hit the jumps |
+| Match up | Find the pairs. The pictures change and the rounds grow |
+| Bells | Tap the glowing bell to play one of six carols |
+| Dress up | Change Santa's hat, glasses, beard, coat and more |
+| Draw | Color a picture or make her own. Santa looks at it and hangs it above his fireplace |
 
-Pickle the elf hides in most places. Nobody can lose, and stars, stickers and the tree are saved only on that phone.
+Pickle the elf hides in most places. Nobody can lose, and stars, stickers, the tree and her last drawing are saved only on that phone.
 The music button turns the carols on or off. The app plays them itself from old songs that belong to everyone.
 
 ## Every visit is different

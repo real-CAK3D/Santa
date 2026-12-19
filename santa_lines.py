@@ -58,6 +58,36 @@ LINES = {
         ["Have you seen Pickle? He is wearing a purple coat.", "Look all around, and tap him when you find him!"],
         ["Pickle wants to play hide and seek today!", "I bet you can find him."],
     ],
+    "wish_snow": [
+        ["The elves want to have a snowball fight!", "Tap the map, and show them how it is done."],
+        ["Pickle says nobody can beat him at snowballs.", "Will you prove him wrong?"],
+        ["There is fresh snow outside today!", "Tap the map, and throw some snowballs for me."],
+    ],
+    "wish_match": [
+        ["All my picture cards are mixed up!", "Tap the map, and help me match them."],
+        ["Do you have a good memory?", "Come and play my matching game!"],
+        ["I keep forgetting where my cards are.", "Will you find all the pairs for me?"],
+    ],
+    "wish_bells": [
+        ["I would love to hear some music today!", "Tap the map, and play my Christmas bells."],
+        ["The elf choir needs somebody to play the bells.", "Will you help them?"],
+        ["It is much too quiet in here!", "Can you play a song for me?"],
+    ],
+    "wish_slide": [
+        ["The snowy hill is perfect today!", "Tap the map, and take my sled for a ride."],
+        ["A little penguin is waiting for you on my sled.", "Will you take him down the hill?"],
+        ["Somebody dropped treats all over the hill!", "Tap the map, and slide down to catch them."],
+    ],
+    "wish_dress": [
+        ["I have a party today, and nothing to wear!", "Tap the map, and dress me up."],
+        ["I am tired of wearing red every day.", "Will you pick a new outfit for me?"],
+        ["Mrs. Claus says I need a new look.", "Can you help me choose?"],
+    ],
+    "wish_draw": [
+        ["The wall above my fireplace looks so empty.", "Will you draw a picture for me?"],
+        ["Do you like to color?", "Tap the map, and make me a picture!"],
+        ["I have a gold frame, but nothing to put in it.", "Can you draw something for me?"],
+    ],
     "granted": [
         [HO, "You did it! That is just what I was wishing for."],
         ["You are the best helper in the whole North Pole!", "Look up, here comes a surprise!"],
@@ -254,6 +284,78 @@ LINES = {
         [HO, "That is the prettiest Christmas tree I have ever seen!"],
         ["Oh my goodness! Look at it glow!", "You should be so proud."],
         ["Everybody, come and see!", "What a magical Christmas tree!"],
+    ],
+    # ---------- her drawings ----------
+    "draw": [
+        ["Will you draw a picture for me?", "I will hang it above my fireplace!"],
+        ["Here is some paper and paint! What will you make?"],
+        ["I love pictures made by my friends.", "Color it any way you like!"],
+        ["The elves sharpened all the crayons for you!", "Show me when you are done."],
+    ],
+    "hung": [
+        ["There! It looks perfect above my fireplace.", "And here is a gold star for you!"],
+        ["I hung it up where everyone can see it!", "You earned a gold star."],
+        ["What a wonderful artist you are!", "A gold star, just for you!"],
+        ["Mrs. Claus says it is her favorite picture!", "That is worth a gold star."],
+    ],
+    "art": [
+        ["I look at your picture every single day!"], ["That is the best picture in my whole house."],
+        ["All the elves stop to look at it."], ["Did you really make that? It is wonderful!"],
+    ],
+    # ---------- the snowball fight ----------
+    "snow": [
+        ["Snowball fight! Tap the elves when they pop up!"], ["Watch out, the elves are hiding behind the snow!", "Can you get them with a snowball?"],
+        ["Quick, grab a snowball! Here they come!"], ["The elves think they can win. Let's show them!"],
+    ],
+    "snowhit": [
+        ["Right on the hat! What a throw!"], ["Splash! That one was full of snow."], ["They never saw it coming!"],
+        ["Good one! Listen to them giggle."], ["You throw like a champion!"], ["That little elf looks like a snowman now!"],
+    ],
+    "splat": [
+        ["Oh no, they got you back!"], ["Those sneaky elves! Wipe the snow off."], ["Right on your nose! Are you cold?"], ["Who threw that? I think it was Pickle!"],
+    ],
+    # ---------- matching pictures ----------
+    "match": [
+        ["Let's play a matching game! Look closely, then find two that are the same."],
+        ["Every picture has a twin. Can you find them all?"], ["Peek at the cards, and remember where they are!"],
+        ["Button mixed up all my cards!", "Will you help me find the pairs?"],
+    ],
+    "matched": [
+        ["You found a pair! What a good memory."], ["They match! Well done."], ["Those two belong together!"],
+        ["You remembered! I always forget."], ["Another pair! You are so clever."],
+    ],
+    # ---------- the bells ----------
+    "bells": [
+        ["Let's make some music! Tap the bell that is glowing."], ["Follow the shiny bell, and you will play a Christmas song!"],
+        ["My elf choir is ready! Will you play the bells for them?"], ["Can you ring my bells? Look for the golden arrow."],
+    ],
+    "song": [
+        ["Bravo! You played the whole song!"], ["That was beautiful! The elves want to hear another one."],
+        ["My toes were tapping the whole time!"], ["What lovely music! You should join my band."], ["I could listen to that all night long."],
+    ],
+    # ---------- the snowy slide ----------
+    "slide": [
+        ["Hold on tight! Slide your finger to steer the sled."], ["Down the hill we go! Catch all the treats you can."],
+        ["This is the fastest hill at the North Pole!", "Move left and right to catch the candy."], ["Ready, set, slide! Watch out for the snow piles."],
+    ],
+    "candy": [
+        ["Yum! You caught another one!"], ["Keep going, you are doing great!"], ["Look at you steer! You could drive my sleigh."],
+        ["So many treats! Save one for me."], ["Faster, faster! This is so much fun."],
+    ],
+    "poof": [
+        ["Poof! Right into the snow!"], ["Whoops! That was a soft landing."], ["Round and round you go!"], ["A little snow never hurt anybody!"],
+    ],
+    "whee": [
+        ["Wheee! You are flying!"], ["What a big jump!"], ["Up you go, just like a reindeer!"], ["Hold on to your hat!"],
+    ],
+    # ---------- dressing up Santa ----------
+    "dress": [
+        ["I need a new outfit! Tap the table, and dress me up."], ["What should I wear today? You choose!"],
+        ["Mrs. Claus says my clothes are boring.", "Can you make me look fancy?"], ["Will you help me get ready for the Christmas party?"],
+    ],
+    "dressed": [
+        ["Ooh, how do I look?"], ["I feel so fancy now!"], ["Ha! The elves will never know it is me."], ["This is my new favorite!"],
+        ["Oh my! What did you do to me?"], ["I should wear this on Christmas Eve!"], ["Wait until Mrs. Claus sees this!"],
     ],
     # ---------- stars and surprises ----------
     "pickle": [

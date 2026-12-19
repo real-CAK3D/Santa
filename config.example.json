@@ -12,5 +12,5 @@
   "whisper_exe": "G:/Releases/Larder/nukebox/whisper/whisper-server-win32-x64-cpu.exe",
   "whisper_model": "G:/Releases/Larder/nukebox/whisper/ggml-small.bin",
   "whisper_port": 8178,
-  "vision_model": "qwen2.5vl:3b"
+  "vision_model": "moondream"
 }

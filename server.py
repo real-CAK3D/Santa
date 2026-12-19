@@ -365,9 +365,7 @@ def read_upload(f, limit):
     return raw
 
 
-LOOK_PROMPT = ("Describe this photo in one or two short factual sentences. Name the main object being shown and its colors, "
-               "and any Christmas things you see. If there is a person, only mention their clothes, the clothes' colors, and "
-               "whether they are smiling. Do not guess anyone's name, age or looks. Do not guess at things you cannot see.")
+LOOK_PROMPT = "Describe the main thing in this photo and its colors. If there is a person, describe their clothes."
 
 
 @app.post("/api/look", dependencies=[Depends(family)])
@@ -378,7 +376,7 @@ def look(photo: UploadFile = File(...)):
     r = requests.post("http://localhost:11434/api/chat", json={
         "model": c["vision_model"], "stream": False, "keep_alive": "5m",
         "messages": [{"role": "user", "content": LOOK_PROMPT, "images": [img]}],
-        "options": {"temperature": 0.1, "num_predict": 70, "num_ctx": 2048},
+        "options": {"temperature": 0.1, "num_predict": 45, "num_ctx": 2048},
     }, timeout=90)
     if not r.ok:
         raise HTTPException(503, "Santa couldn't see the picture. Try again in a minute.")

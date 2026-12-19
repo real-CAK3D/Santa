@@ -7,11 +7,13 @@ The website is only the room. Santa's ears, brain, eyes and voice all run on you
 | --- | --- |
 | Ears | whisper.cpp turns her voice into text |
 | Brain | Ollama `llama3.2:3b` writes what Santa says |
-| Eyes | Ollama `qwen2.5vl:3b` describes the photo she shows him |
+| Eyes | Ollama `moondream` describes the photo she shows him |
 | Voice | Chatterbox Turbo speaks in Santa's voice, plus a recorded "Ho ho ho" |
 | Room | three.js, in `static/` |
 
 ## Start Santa
+
+Double-click `Start Santa.cmd`, or run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File G:\santa-workshop\start_santa.ps1
@@ -35,7 +37,7 @@ Tapping the tree hangs an ornament; tapping ornaments plays Jingle Bells. Swipe 
 ## First-time setup on a new PC
 
 1. `uv venv --python 3.11 .venv`, then `uv pip install --python .venv\Scripts\python.exe chatterbox-tts "setuptools<81" fastapi "uvicorn[standard]" python-multipart requests soundfile`
-2. `ollama pull llama3.2:3b` and `ollama pull qwen2.5vl:3b`. Install ffmpeg. Get whisper.cpp's server and a model.
+2. `ollama pull llama3.2:3b` and `ollama pull moondream`. Install ffmpeg. Get whisper.cpp's server and a model.
 3. Copy `config.example.json` to `config.json`; set the passcode and the whisper paths.
 4. Put 10 to 20 seconds of clean speech in `voices\clips\` and run `prep_voice.py`. Only use a voice you have permission to use, or keep it private at home. An optional `voices\hohoho.wav` (24 kHz mono) replaces the generated laugh.
 5. Put Cloudflare's `cloudflared.exe` in `tools\`, create a secret gist containing `santa-link.txt`, and put its id in `static\link.js`.

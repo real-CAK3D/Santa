@@ -1,14 +1,15 @@
 """Things Santa says when she taps something. Recorded once, then instant."""
+from santa_answers import FILLERS
 
 LINES = {
-    "hello": ["Ho ho ho!", "Hello {name}! Welcome to my workshop!"],
-    "think": ["Hmm, let me think about that."],
-    "look": ["Ooh, a picture! Let me put on my glasses."],
+    "hello": ["Ho ho ho!", "Hello! Let me see, who do I have here?"],
+    "found": ["Ahh, it's {name}!", "Welcome to my workshop! I am so happy you came."],
+    "look": ["Ooh, a picture! Let me put on my glasses.", "Hold it up nice and high, so I can see every little bit of it."],
     "clock": ["Let me look at my big clock."],
     "trip": ["Last Christmas, my sleigh ride took thirty one hours.",
              "We race the sunrise all the way around the world, so every boy and girl gets a present!"],
     "nice": ["Let me check my list. I always check it twice!",
-             "There you are, {name}! Right at the top of the nice list!"],
+             "There you are, {name}!", "Right at the top of the nice list!"],
     "naughty": ["Now, the naughty list. Oh my! It is only Pickle the elf.",
                 "He ate all the gingerbread doors. But he said sorry!"],
     "cookie": ["Mmm! Mrs. Claus makes the best cookies in the whole North Pole."],
@@ -17,10 +18,42 @@ LINES = {
     "present": ["Surprises are the very best part of Christmas!"],
     "fire": ["So warm and cozy. That is how I dry my boots!"],
     "elf": ["My elves are very busy, and a little bit silly."],
-    "bye": ["Merry Christmas, {name}! Santa loves talking with you."],
+    "train": ["All aboard the North Pole express!"],
+    "cat": ["That is Mittens. She loves to nap by the fire."],
+    "nutcracker": ["Left, right, left, right! He guards all the walnuts."],
+    "jack": ["Oh! That one gets me every time!"],
+    "ginger": ["Run, run, as fast as you can! I can't catch him either."],
+    "shop": ["Look through the window! My elves are making all the presents."],
+    "kitchen": ["Mmm, smell that! Mrs. Claus is baking cookies. Tap one to decorate it!"],
+    "stable": ["My reindeer are hungry! Look in the bubble, and drag them the snack they want."],
+    "pack": ["Can you help my elves? Look at the picture, and put that toy in the box!"],
+    "ride": ["Hold on tight! Tap to drop the presents down the chimneys!"],
+    "fed": ["Yum yum! They love it when you feed them."],
+    "packed": ["Perfect! Someone will be so happy on Christmas morning."],
+    "delivered": ["Right down the chimney! You are a wonderful helper."],
+    "deer": ["They love it when you pet them."],
+    "snowman": ["Let's build a snowman! Keep tapping, and dress him up."],
+    "pickle": ["You found Pickle! He is always hiding."],
+    "star1": ["Hooray! You earned a gold star!"],
+    "star2": ["Ho ho ho!", "Another gold star, just for you!"],
+    "star3": ["Wonderful job! That is worth a gold star."],
+    "sticker": ["Ho ho ho!", "You got a new sticker! Tap your stars to see it."],
+    "bigtree": ["This Christmas tree is all yours! Drag the ornaments on, and tap the lights."],
+    "reel": ["Ooh, look at those lights sparkle!"],
+    "topper": ["Perfect! Every tree needs something special on top."],
+    "treedone": ["Ho ho ho!", "That is the prettiest Christmas tree I have ever seen!"],
+    "mrsclaus": ["That is my dear Mrs. Claus! She is the best baker in the whole North Pole."],
+    "oven": ["Careful, it's hot! Look at those golden cookies."],
+    "icing": ["What a beautiful cookie! I hope you save that one for me."],
+    "kettle": ["Hot cocoa is almost ready!"],
+    "flour": ["Oh my! Now there is flour in my beard."],
+    "machine": ["That is my wrapping machine. In goes a toy, and out comes a present!"],
+    "launch": ["There it goes! My sleigh is ready for Christmas!"],
+    "board": ["So many presents! The elves count every single one."],
+    "sleeper": ["Wake up, Pickle! There is work to do!"],
+    **FILLERS,
 }
 
 
 def lines_for(name: str) -> dict:
-    name = "my friend" if not name or name.startswith("YOUR") else name
-    return {k: [s.replace("{name}", name) for s in v] for k, v in LINES.items()}
+    return {k: [s.replace("{name}", name or "my friend") for s in v] for k, v in LINES.items()}

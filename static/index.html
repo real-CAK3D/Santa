@@ -31,16 +31,53 @@
 </nav>
 <input id="file" type="file" accept="image/*" hidden>
 <button id="gear" aria-label="Grown-ups: press and hold" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg></button>
+<button id="music" class="round" aria-pressed="true" aria-label="Turn the music off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.8V5.2l12-2.7v12.5a3 3 0 1 1-2-2.8V7.3L9 9.1z" fill="currentColor"/><path class="slash" d="M4 3l17 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="i-shop"><path d="M21 19l6-4 14 24-6 4z" fill="#d9a441"/><path d="M8 15 27 4l7 11-6 3-3-3-11 7z" fill="#7d8791"/></g>
+  <g id="i-room"><path d="M9 33C9 17 18 7 29 8c8 1 11 9 11 17l-5-6 2 14z" fill="#c21f35"/><path d="M9 31h28a4.5 4.5 0 0 1 0 9H9a4.5 4.5 0 0 1 0-9z" fill="#fff" stroke="#d3b376" stroke-width="1.5"/><circle cx="40" cy="27" r="4.5" fill="#fff" stroke="#d3b376" stroke-width="1.5"/></g>
+  <g id="i-bigtree"><path d="M24 3l9 12h-5l8 11h-6l9 12H27v6h-6v-6H9l9-12h-6l8-11h-5z" fill="#2f8a4e"/><g fill="#ffc861"><circle cx="24" cy="4" r="3.5"/><circle cx="19" cy="22" r="2.2"/><circle cx="31" cy="34" r="2.4"/></g><g fill="#e0364a"><circle cx="27" cy="15" r="2.2"/><circle cx="18" cy="33" r="2.4"/><circle cx="28" cy="25" r="2.2"/></g></g>
+  <g id="i-kitchen"><circle cx="24" cy="24" r="18" fill="#d99a55"/><g fill="#4a2410"><circle cx="17" cy="18" r="3.2"/><circle cx="29" cy="15" r="2.8"/><circle cx="32" cy="27" r="3.2"/><circle cx="21" cy="30" r="3"/><circle cx="25" cy="23" r="2.4"/></g></g>
+  <path id="i-star" d="M24 4l6 13 14 2-10 10 2.5 14.5L24 36.5 11.5 43.5 14 29 4 19l14-2z" fill="#ffc861" stroke="#d9912b" stroke-width="2" stroke-linejoin="round"/>
+  <g id="i-stable"><path d="M15 15C9 13 8 8 8 4m4 9c-4 0-7-1-9-4m30 6c6-2 7-7 7-11m-4 9c4 0 7-1 9-4" fill="none" stroke="#8a5a36" stroke-width="3" stroke-linecap="round"/><path d="M12 20c0-7 5-9 12-9s12 2 12 9c0 10-5 24-12 24S12 30 12 20z" fill="#b57a4a"/><circle cx="18" cy="22" r="2.4" fill="#1a1210"/><circle cx="30" cy="22" r="2.4" fill="#1a1210"/><circle cx="24" cy="36" r="5.5" fill="#e0141e"/></g>
+  <g id="i-pack"><path d="M6 20h36v23H6z" fill="#c21f35"/><path d="M4 13h40v9H4z" fill="#dd3b4c"/><path d="M20 13h8v30h-8z" fill="#ffd36a"/><path d="M24 13C14 14 10 4 16 4s8 9 8 9 2-9 8-9 2 10-8 9z" fill="none" stroke="#ffd36a" stroke-width="3.5"/></g>
+  <g id="i-ride"><path d="M5 10c0 16 5 20 12 20h17c7 0 9-6 8-14-3 5-7 6-12 6H20C12 22 11 14 5 10z" fill="#c21f35"/><path d="M6 38h32c5 0 7-3 6-7M15 31v7M32 31v7" fill="none" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/><path d="M18 8h11v13H18z" fill="#2f8a4e"/><path d="M22 8h3v13h-3z" fill="#ffd36a"/></g>
+</defs></svg>
+<div id="side" hidden>
+  <button id="go"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z" fill="#fff7e8"/><path d="M17 7v29M31 12v29" stroke="#d9a441" stroke-width="2.5"/><path d="M11 30c5-9 9 3 14-6s6-6 11-8" fill="none" stroke="#a5121f" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/></svg><span>Let's play</span></button>
+  <button id="stars"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-star"/></svg><span id="starCount">0</span></button>
+</div>
 <figure id="snap" hidden><img alt="The picture you showed Santa"></figure>
 
 <form id="door">
   <img src="icon-180.png" alt="" width="96" height="96">
-  <h1>Who's there?</h1>
-  <p>A grown-up needs to type the family passcode.</p>
-  <input id="code" inputmode="numeric" autocomplete="off" aria-label="Family passcode" maxlength="12" required>
-  <button>Open the door</button>
+  <h1 id="doorTitle">Who's there?</h1>
+  <label>What's your name?<input id="who" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="24" required></label>
+  <label>Family passcode<input id="code" inputmode="numeric" autocomplete="off" maxlength="12" required></label>
+  <button id="knock">Open the door</button>
+  <button id="other" type="button" hidden></button>
   <p id="doorMsg" role="alert"></p>
 </form>
+
+<dialog id="map" aria-label="Places to play">
+  <h2>Where shall we go?</h2>
+  <div id="cards">
+    <button data-to="bigtree" class="wide"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-bigtree"/></svg><b>My Christmas tree</b><span>Add ornaments and lights</span></button>
+    <button data-to="room"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-room"/></svg><b>Santa's room</b><span>Play with his things</span></button>
+    <button data-to="stable"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-stable"/></svg><b>Reindeer</b><span>Feed them snacks</span></button>
+    <button data-to="pack"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pack"/></svg><b>Presents</b><span>Pack the toys</span></button>
+    <button data-to="ride"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-ride"/></svg><b>Sleigh ride</b><span>Deliver the gifts</span></button>
+    <button data-to="kitchen"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-kitchen"/></svg><b>Kitchen</b><span>Ice the cookies</span></button>
+    <button data-to="shop"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-shop"/></svg><b>Workshop</b><span>Watch the elves</span></button>
+  </div>
+  <button id="closeMap">Stay here</button>
+</dialog>
+
+<dialog id="book" aria-label="Sticker book">
+  <h2>My stickers</h2>
+  <p id="bookNote"></p>
+  <ul id="stickers"></ul>
+  <button id="closeBook">Close the book</button>
+</dialog>
 
 <dialog id="scroll" aria-label="Santa's list">
   <div class="roller"></div>

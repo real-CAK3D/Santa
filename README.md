@@ -25,14 +25,32 @@ Add `-LocalOnly` to keep Santa off the internet. Press Ctrl+C to stop him.
 ## Put it on a phone
 
 1. Open https://santa2you.vercel.app (Safari on iPhone, Chrome on Android).
-2. Type the family passcode once. The phone remembers it.
+2. Type her name and the family passcode. The phone remembers both, and Santa greets her by name.
+   If he says the name wrong, spell it the way it sounds.
 3. iPhone: Share, then Add to Home Screen. Android: menu, then Add to Home screen.
-4. Press and hold the lock in the corner to fill in her name, age and a few things Santa should know.
+4. Press and hold the lock in the corner to add her age and a few things Santa should know.
 
-## Things to tap
+## Places to play
 
-Santa, the elves, Rudolph, the fire, the clock, the window (the sleigh flies by), presents, cookies, and the tree.
-Tapping the tree hangs an ornament; tapping ornaments plays Jingle Bells. Swipe to look around the room.
+Tap **Let's play** to open the map. Games earn gold stars, and every 3 stars is a new sticker for her book.
+
+| Place | What she can do |
+| --- | --- |
+| My Christmas tree | Drag on ornaments, wind on lights, pick the topper. It stays the way she left it |
+| Santa's room | Tap everything: the tree, train, cat, presents, clock and more |
+| Reindeer | Give each one the snack in its bubble, and dress up a snowman |
+| Presents | Put the toy in the picture into the box |
+| Sleigh ride | Tap to drop presents down the chimneys |
+| Kitchen | Ice cookies with Mrs. Claus |
+| Workshop | Watch the elves make presents and load the sleigh |
+
+Pickle the elf hides in most places. Nobody can lose, and stars, stickers and the tree are saved only on that phone.
+The music button turns the carols on or off. The app plays them itself from old songs that belong to everyone.
+
+## Answers
+
+Common questions have ready-made answers in `santa_answers.py`, so Santa replies at once. The AI writes the rest.
+Short lines for things she taps are in `santa_lines.py`. After changing either file, restart Santa; he records new lines by himself.
 
 ## First-time setup on a new PC
 

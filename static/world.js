@@ -1,37 +1,11 @@
 // Santa's room in 3D. Everything is built from shapes here: no downloaded models.
 import * as T from './vendor/three.js';
-
-const C = { coat: 0xa5121f, fur: 0xfffaf0, skin: 0xf0b890, gold: 0xd9a441, pine: 0x1d5a3a, wood: 0x7a4a2a, ink: 0x1a1210 };
-const R = (a, b) => a + Math.random() * (b - a);
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const mat = (color, rough = .8, extra = {}) => new T.MeshStandardMaterial({ color, roughness: rough, ...extra });
-const velvet = color => new T.MeshPhysicalMaterial({ color, roughness: .85, sheen: 1, sheenRoughness: .45, sheenColor: new T.Color(color).lerp(new T.Color(0xffffff), .45) });
-function mesh(geo, m, x = 0, y = 0, z = 0, parent) {
-  const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent?.add(o); return o;
-}
-const ball = (r, m, x, y, z, p) => mesh(new T.SphereGeometry(r, 28, 20), m, x, y, z, p);
-const box = (w, h, d, m, x, y, z, p) => mesh(new T.BoxGeometry(w, h, d), m, x, y, z, p);
-
-function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
-  t.redraw = () => { draw(c.getContext('2d'), w, h); t.needsUpdate = true; }; t.redraw(); return t;
-}
-
-// Fluffy fur: hundreds of soft little tufts in one draw call.
-const tuft = new T.IcosahedronGeometry(1, 1);
-function fluff(points, size, m, parent) {
-  const im = new T.InstancedMesh(tuft, m, points.length), d = new T.Object3D();
-  points.forEach((p, i) => {
-    d.position.copy(p); d.rotation.set(R(0, 6), R(0, 6), R(0, 6));
-    const s = size * R(.7, 1.25); d.scale.set(s, s * R(.8, 1.3), s); d.updateMatrix(); im.setMatrixAt(i, d.matrix);
-  });
-  im.castShadow = true; im.receiveShadow = true; parent.add(im); return im;
-}
-function ring(rx, rz, y, n, jitter = .03) {
-  return Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return new T.Vector3(Math.cos(a) * rx + R(-jitter, jitter), y + R(-jitter, jitter) * 1.6, Math.sin(a) * rz + R(-jitter, jitter)); });
-}
+import { C, R, still, mat, velvet, mesh, ball, box, canvasTex, fluff, ring, gold, blush, toys, makeElf, makeDeer, makeSparkle, snowMat } from './kit.js';
+import { addFun } from './fun.js';
+import { createShop } from './shop.js';
+import { createKitchen } from './kitchen.js';
+import { createStable, createPacking, createRide } from './games.js';
+import { createTree } from './tree.js';
 
 export function createWorld(canvas, { onTap, level }) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -99,7 +73,7 @@ export function createWorld(canvas, { onTap, level }) {
   const frame = mat(0xe9dfca, .5); for (const [w, h, x, y] of [[2.8, .16, 0, 1.3], [3, .2, 0, -1.32], [.16, 2.7, -1.32, 0], [.16, 2.7, 1.32, 0], [.08, 2.6, 0, 0], [2.6, .08, 0, 0]]) box(w, h, .16, frame, x, y, .08, win);
   fluff(Array.from({ length: 90 }, () => new T.Vector3(R(-1.35, 1.35), -1.2 + R(-.02, .05), R(.1, .24))), .08, mat(0xffffff, 1), win);
   const snowN = 90, snowG = new T.BufferGeometry(), sp = new Float32Array(snowN * 3); for (let i = 0; i < snowN; i++) sp.set([R(-1.2, 1.2), R(-1.2, 1.2), .03], i * 3);
-  snowG.setAttribute('position', new T.BufferAttribute(sp, 3)); win.add(new T.Points(snowG, new T.PointsMaterial({ color: 0xffffff, size: .045 })));
+  snowG.setAttribute('position', new T.BufferAttribute(sp, 3)); win.add(new T.Points(snowG, snowMat(.06)));
   ticks.push((t, dt) => { for (let i = 0; i < snowN; i++) { sp[i * 3 + 1] -= dt * (.22 + (i % 5) * .05); sp[i * 3] += Math.sin(t + i) * dt * .06; if (sp[i * 3 + 1] < -1.2) sp[i * 3 + 1] = 1.2; } snowG.attributes.position.needsUpdate = true; });
   const sleighTex = canvasTex(512, 128, (g) => { g.clearRect(0, 0, 512, 128); g.fillStyle = g.strokeStyle = '#0a0f1f'; g.lineWidth = 4; g.lineCap = 'round';
     g.beginPath(); g.moveTo(20, 60); g.quadraticCurveTo(24, 98, 60, 98); g.lineTo(125, 98); g.quadraticCurveTo(140, 78, 132, 62); g.lineTo(96, 80); g.quadraticCurveTo(60, 84, 46, 52); g.fill(); g.beginPath(); g.moveTo(22, 110); g.lineTo(132, 110); g.quadraticCurveTo(152, 108, 148, 92); g.stroke();
@@ -129,12 +103,12 @@ export function createWorld(canvas, { onTap, level }) {
   fluff([...ring(.98, .87, .16, 110, .04), ...ring(.98, .87, .27, 100, .04)], .085, fur, santa);
   fluff(Array.from({ length: 90 }, (_, i) => { const y = .3 + i / 90 * 1.5, r = y < .95 ? 1.1 : 1.1 - (y - .95) * .36; return new T.Vector3(R(-.08, .08), y, r * .88 + R(-.02, .04)); }), .07, fur, santa);
   const belt = mesh(new T.CylinderGeometry(1.1, 1.12, .24, 44, 1, true), new T.MeshPhysicalMaterial({ color: 0x17100c, roughness: .35, clearcoat: .6, side: T.DoubleSide }), 0, .9, 0, santa); belt.scale.z = .9;
-  const gold = mat(0xf0b84e, .25, { metalness: .8, envMapIntensity: 3.5 }); for (const [w, h, x, y] of [[.5, .07, 0, .17], [.5, .07, 0, -.17], [.07, .4, -.22, 0], [.07, .4, .22, 0]]) box(w, h, .07, gold, x, .9 + y, 1.06, santa);
+  for (const [w, h, x, y] of [[.5, .07, 0, .17], [.5, .07, 0, -.17], [.07, .4, -.22, 0], [.07, .4, .22, 0]]) box(w, h, .07, gold, x, .9 + y, 1.06, santa);
   const boot = new T.MeshPhysicalMaterial({ color: 0x120d0b, roughness: .3, clearcoat: .7 }); for (const x of [-.45, .45]) { const b = ball(.34, boot, x, .2, .75, santa); b.scale.set(.95, .68, 1.45); }
 
   const head = new T.Group(); head.position.set(0, 2.55, .12); santa.add(head);
   const face = ball(.56, skin, 0, 0, 0, head); face.scale.set(1, 1.04, .94);
-  const blush = new T.MeshStandardMaterial({ color: 0xe8806c, roughness: .6, transparent: true, opacity: .55 }); for (const x of [-.31, .31]) { const c = ball(.15, blush, x, -.07, .4, head); c.scale.z = .55; c.castShadow = false; }
+  for (const x of [-.31, .31]) { const c = ball(.15, blush, x, -.07, .4, head); c.scale.z = .55; c.castShadow = false; }
   ball(.125, new T.MeshPhysicalMaterial({ color: 0xe58a70, roughness: .45, sheen: .5 }), 0, -.02, .57, head);
   for (const x of [-.56, .56]) ball(.12, skin, x, -.02, 0, head);
   const eyes = [], lids = []; for (const x of [-.2, .2]) { const e = new T.Group(); e.position.set(x, .13, .435); head.add(e); ball(.098, new T.MeshPhysicalMaterial({ color: 0xfffdf8, roughness: .12, clearcoat: 1 }), 0, 0, 0, e);
@@ -184,27 +158,19 @@ export function createWorld(canvas, { onTap, level }) {
   let nextCol = 0; tap(tree, 'tree', hit => { const p = tree.worldToLocal(hit.point.clone()); p.y = T.MathUtils.clamp(p.y, .6, 3.9); const r = treeR(p.y) * 1.04, a = Math.atan2(p.z, p.x); const o = [Math.cos(a) * r, p.y, Math.sin(a) * r, nextCol++ % orbCols.length].map(n => +n.toFixed(3)); saved.push(o); hang(...o, true); localStorage.setItem('santa-tree', JSON.stringify(saved)); });
 
   // ---------- presents ----------
-  const toys = [p => { const b = mat(0x9a6234, 1); ball(.17, b, 0, .16, 0, p); ball(.13, b, 0, .4, 0, p); for (const x of [-.1, .1]) { ball(.05, b, x, .51, 0, p); ball(.06, b, x * 1.5, .22, .08, p); ball(.018, mat(0x100806, .2), x * .45, .43, .115, p); } ball(.045, mat(0xd9ab7c, 1), 0, .37, .11, p); },
-    p => { const m = mesh(new T.CapsuleGeometry(.11, .24, 6, 18), mat(0xf2f2f2, .3), 0, .32, 0, p); mesh(new T.ConeGeometry(.115, .2, 20), mat(0xc21f35, .3), 0, .6, 0, p); for (let i = 0; i < 3; i++) { const f = box(.03, .16, .14, mat(0x2f7fc0, .4), Math.sin(i * 2.09) * .13, .16, Math.cos(i * 2.09) * .13, p); f.rotation.y = i * 2.09; } ball(.045, mat(0x62c3e8, .1), 0, .38, .1, p); },
-    p => { ball(.2, new T.MeshPhysicalMaterial({ roughness: .25, clearcoat: 1, map: canvasTex(256, 64, g => ['#c21f35', '#fff3d6', '#2f7fc0', '#ffc861', '#2f9c5c', '#fff3d6'].forEach((c, i) => { g.fillStyle = c; g.fillRect(i * 43, 0, 43, 64); })) }), 0, .22, 0, p); }];
-  [[2.05, .35, .62, 0xc21f35, 0xf4dfae, .2], [3.1, .55, .74, 0x1d5a3a, 0xd23b47, -.25], [4.05, .25, .56, 0x2c5f94, 0xf1f1f1, .4]].forEach(([x, z, s, a, b, ry], i) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); const pa = mat(a, .42), rib = new T.MeshPhysicalMaterial({ color: b, roughness: .3, sheen: 1 });
+  [[2.2, .38, .5, 0xc21f35, 0xf4dfae, .2], [3.0, .5, .58, 0x1d5a3a, 0xd23b47, -.2], [3.8, .38, .48, 0x2c5f94, 0xf1f1f1, .35]].forEach(([x, z, s, a, b, ry], i) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); const pa = mat(a, .42), rib = new T.MeshPhysicalMaterial({ color: b, roughness: .3, sheen: 1 });
     box(s, s * .8, s, pa, 0, s * .4, 0, g); box(s * .16, s * .81, s * 1.01, rib, 0, s * .4, 0, g); box(s * 1.01, s * .81, s * .16, rib, 0, s * .4, 0, g); const toy = new T.Group(); toy.visible = false; g.add(toy); toys[i](toy);
     const lid = new T.Group(); lid.position.set(0, s * .8, -s * .5); g.add(lid); box(s * 1.1, s * .18, s * 1.1, pa, 0, s * .09, s * .5, lid); box(s * .17, s * .19, s * 1.11, rib, 0, s * .09, s * .5, lid); box(s * 1.11, s * .19, s * .17, rib, 0, s * .09, s * .5, lid); for (const k of [-1, 1]) { const l = mesh(new T.TorusGeometry(s * .13, s * .045, 10, 22), rib, k * s * .13, s * .27, s * .5, lid); l.rotation.y = k * .5; l.scale.y = .75; }
     let open = 0, want = 0; ticks.push((t, dt) => { open += (want - open) * Math.min(1, dt * 6); lid.rotation.x = -open * 1.9; toy.visible = open > .08; toy.position.y = s * .25 + open * s * .75 + Math.sin(t * 3) * .03 * open; toy.rotation.y = t * 1.2; toy.scale.setScalar(.35 + open * .85); }); tap(g, 'present', () => { want = want ? 0 : 1; if (want) sparkle(g.position.x, s * 1.3, z); return !!want; }); });
 
   // ---------- elves ----------
-  const hatCols = [[0x2f8a4e, 0xc21f35], [0xc21f35, 0x2f8a4e], [0xd9a441, 0x2c5f94]];
-  [[-1.55, 1.25, .82], [1.45, 1.4, .76], [-3.1, .5, .88]].forEach(([x, z, s], i) => { const e = new T.Group(); e.position.set(x, 0, z); e.scale.setScalar(s); e.rotation.y = -x * .16; scene.add(e); const [c1, c2] = hatCols[i], v = velvet(c1), v2 = velvet(c2), sk = mat([0xf2c19c, 0xa86f4a, 0xe0a47c][i], .6);
-    mesh(new T.ConeGeometry(.36, .78, 28), v, 0, .62, 0, e); fluff(ring(.33, .33, .27, 34, .015), .05, fur, e); for (const k of [-.14, .14]) { mesh(new T.CylinderGeometry(.055, .055, .24, 10), mat(0xf6efe0, .9), k, .16, 0, e); const sh = ball(.1, v2, k, .06, .08, e); sh.scale.set(.85, .65, 1.6); ball(.035, gold, k, .12, .25, e); }
-    const hd = new T.Group(); hd.position.y = 1.16; e.add(hd); ball(.27, sk, 0, 0, 0, hd); for (const k of [-1, 1]) { const ear = mesh(new T.ConeGeometry(.075, .3, 14), sk, k * .33, .03, -.02, hd); ear.rotation.z = -k * 1.25; ear.scale.z = .5; ball(.042, mat(0x1b0f0a, .1), k * .095, .035, .245, hd); ball(.012, new T.MeshBasicMaterial({ color: 0xffffff }), k * .095 + .012, .052, .283, hd); const ch = ball(.05, blush, k * .155, -.055, .2, hd); ch.scale.z = .5; const arm = mesh(new T.CapsuleGeometry(.065, .28, 4, 12), v, k * .25, .78, .08, e); arm.rotation.z = k * .75; ball(.07, sk, k * .38, .62, .1, e); }
-    ball(.04, sk, 0, -.02, .275, hd); const sm = mesh(new T.TorusGeometry(.075, .012, 8, 18, Math.PI), mat(0x7a2420, .6), 0, -.075, .248, hd); sm.rotation.z = Math.PI; const ht = mesh(new T.ConeGeometry(.27, .62, 28), v2, 0, .42, -.03, hd); ht.rotation.z = i % 2 ? -.16 : .16; fluff(ring(.265, .265, .15, 34, .012), .045, fur, hd); ball(.06, gold, i % 2 ? .06 : -.06, .74, -.03, hd);
-    let hop = 0; const ph = R(0, 6); ticks.push((t, dt) => { hop = Math.max(0, hop - dt); const u = 1 - hop / .9; e.position.y = hop ? Math.abs(Math.sin(u * Math.PI * 2)) * .55 * (1.2 - u) : 0; e.rotation.y = -x * .16 + (hop ? u * Math.PI * 2 : 0); hd.rotation.z = Math.sin(t * 1.6 + ph) * .07; hd.rotation.y = Math.sin(t * .7 + ph) * .25; }); tap(e, 'elf', () => { hop = .9; }); });
+  [[-1.55, 1.25, .82], [1.45, 1.4, .76], [-3.1, .5, .88]].forEach(([x, z, s], i) => { const { g: e, hd, arms: ea } = makeElf(i); e.position.set(x, 0, z); e.scale.setScalar(s); e.rotation.y = -x * .16; scene.add(e);
+    let hop = 0; const ph = R(0, 6); ticks.push((t, dt) => { hop = Math.max(0, hop - dt); const u = 1 - hop / .9; e.position.y = hop ? Math.abs(Math.sin(u * Math.PI * 2)) * .55 * (1.2 - u) : 0; e.rotation.y = -x * .16 + (hop ? u * Math.PI * 2 : 0); hd.rotation.z = Math.sin(t * 1.6 + ph) * .07; hd.rotation.y = Math.sin(t * .7 + ph) * .25;
+      // now and then each elf gives a little wave
+      const hi = hop > 0 || (t * .35 + ph) % 5 < .55; ea.forEach((a, k) => { const s2 = k ? 1 : -1, to = (hop > 0 || k === 1) && hi ? s2 * (2.5 + Math.sin(t * 12) * .25) : s2 * .75; a.rotation.z += (to - a.rotation.z) * Math.min(1, dt * 9); }); }); tap(e, 'elf', () => { hop = .9; }); });
 
   // ---------- Rudolph ----------
-  const deer = new T.Group(); deer.position.set(-4.7, 0, -.5); deer.rotation.y = .75; scene.add(deer); const hide = mat(0x8a5a36, .95), pale = mat(0xd9b48a, .95), horn = mat(0x5b3c22, .7); const bod = mesh(new T.CapsuleGeometry(.42, .85, 8, 22), hide, 0, 1.15, -.2, deer); bod.rotation.x = Math.PI / 2; for (const [x, z] of [[-.22, .25], [.22, .25], [-.22, -.7], [.22, -.7]]) { mesh(new T.CylinderGeometry(.09, .065, .85, 12), hide, x, .48, z, deer); mesh(new T.CylinderGeometry(.075, .085, .13, 12), mat(0x21150e, .5), x, .065, z, deer); }
-  const neck = mesh(new T.CapsuleGeometry(.2, .5, 6, 16), hide, 0, 1.62, .42, deer); neck.rotation.x = .5; const dh = new T.Group(); dh.position.set(0, 2.02, .62); deer.add(dh); const sk3 = ball(.27, hide, 0, 0, 0, dh); sk3.scale.set(.9, 1, 1.05); const mz = ball(.19, pale, 0, -.1, .26, dh); mz.scale.set(.95, .85, 1.2); const nose = ball(.095, new T.MeshStandardMaterial({ color: 0xd01008, emissive: 0xe00800, emissiveIntensity: .6, roughness: .2 }), 0, -.02, .48, dh); const nl = new T.PointLight(0xff3010, 2, 2.6); nl.position.set(0, 0, .65); dh.add(nl);
-  for (const k of [-1, 1]) { ball(.048, mat(0x120805, .08), k * .155, .07, .205, dh); const er = ball(.11, hide, k * .3, .13, -.05, dh); er.scale.set(1.35, .6, .45); er.rotation.z = k * .35; const seg = (a, b, r) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), m = mesh(new T.CylinderGeometry(r * .7, r, A.distanceTo(B), 8), horn, 0, 0, 0, dh); m.position.copy(A).lerp(B, .5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.sub(A).normalize()); }; seg([k * .1, .2, 0], [k * .28, .55, -.04], .04); seg([k * .28, .55, -.04], [k * .4, .95, 0], .034); seg([k * .22, .42, -.03], [k * .46, .56, .08], .028); seg([k * .33, .7, -.02], [k * .58, .85, .06], .026); seg([k * .33, .72, -.02], [k * .18, .98, .02], .024); }
-  const collar = mesh(new T.TorusGeometry(.235, .05, 10, 28), velvet(C.coat), 0, 1.5, .37, deer); collar.rotation.x = Math.PI / 2 + .5; for (const a of [-.7, 0, .7]) ball(.055, gold, Math.sin(a) * .25, 1.4, .37 + Math.cos(a) * .23, deer);
+  const { g: deer, head: dh, nose, light: nl } = makeDeer(); deer.position.set(-4.7, 0, -.5); deer.rotation.y = .75; scene.add(deer);
   let glow = 0; ticks.push((t, dt) => { glow = Math.max(0, glow - dt * .6); const g = .6 + Math.sin(t * 2) * .2 + glow * 1.6; nose.material.emissiveIntensity = g; nl.intensity = g * 1.1; dh.rotation.x = Math.sin(t * .9) * .06 + (glow > 0 ? Math.sin(t * 10) * .12 : 0); dh.rotation.y = Math.sin(t * .5) * .2; }); tap(deer, 'reindeer', () => { glow = 1; });
 
   // ---------- cookies and milk ----------
@@ -217,25 +183,30 @@ export function createWorld(canvas, { onTap, level }) {
   const gp = []; for (let i = 0; i <= 260; i++) { const u = i / 260, x = -8 + u * 16; gp.push(new T.Vector3(x, 5.15 - Math.abs(Math.sin(u * Math.PI * 6)) * .42 + R(-.05, .05), -2.4 + R(-.05, .06))); } fluff(gp, .12, mat(0x1d5a3a, 1), scene); for (let i = 6; i < 260; i += 11) { const b = new T.Mesh(new T.SphereGeometry(.06, 10, 8), new T.MeshBasicMaterial({ color: hues[(i / 11 | 0) % 4], toneMapped: false })); b.position.copy(gp[i]); b.position.z += .13; scene.add(b); }
 
   // ---------- sparkles ----------
-  const PN = 70, pg = new T.BufferGeometry(), pp = new Float32Array(PN * 3).fill(-99), pv = []; pg.setAttribute('position', new T.BufferAttribute(pp, 3)); const pmtl = new T.PointsMaterial({ color: 0xffe08a, size: .09, transparent: true, depthWrite: false, blending: T.AdditiveBlending }); const pts = new T.Points(pg, pmtl); pts.frustumCulled = false; scene.add(pts); let life = 0;
-  function sparkle(x, y, z) { life = 1.2; for (let i = 0; i < PN; i++) { pp.set([x, y, z], i * 3); pv[i] = [R(-1.4, 1.4), R(1, 3.6), R(-1, 1.4)]; } }
-  ticks.push((t, dt) => { if (life <= 0) return; life -= dt; pmtl.opacity = Math.max(0, life); for (let i = 0; i < PN; i++) { pv[i][1] -= dt * 5; for (let k = 0; k < 3; k++) pp[i * 3 + k] += pv[i][k] * dt; } pg.attributes.position.needsUpdate = true; });
+  const sparkle = makeSparkle(scene, ticks);
+
+  // ---------- new toys ----------
+  const fun = addFun({ scene, tap, ticks, hearth, onEvent: onTap });
 
   // ---------- camera: swipe to look around ----------
   let pan = still ? 0 : -4.2, panTo = 0, intro = still ? 0 : 1, lim = 4, camZ = 9, vel = 0;
   function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h, false); cam.aspect = w / h; const tall = cam.aspect < .8; cam.fov = tall ? 44 : 36; camZ = tall ? 9.4 : 10.2; cam.updateProjectionMatrix(); const half = Math.tan(cam.fov * Math.PI / 360) * (camZ + 1) * cam.aspect; lim = Math.max(.4, 6.1 - half); cam.position.y = tall ? 2.25 : 2.7; }
   new ResizeObserver(size).observe(canvas); size();
   const ray = new T.Raycaster(), m2 = new T.Vector2(); let down = null;
+  const builders = { shop: createShop, kitchen: createKitchen, stable: createStable, pack: createPacking, ride: createRide, bigtree: createTree }, places = { room: { scene, ticks, tappable, sparkle } }, seen = {}; let view = 'room', here = places.room;
   const norm = e => { const b = canvas.getBoundingClientRect(); return m2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height * 2 - 1)); };
-  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, pan: panTo, moved: false }; vel = 0; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { const n = norm(e); aim.set(T.MathUtils.clamp(n.x - pan * -.12, -1, 1), T.MathUtils.clamp(n.y - .15, -1, 1)); if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 9) down.moved = true; if (down.moved) { intro = 0; panTo = T.MathUtils.clamp(down.pan - dx * .011, -lim, lim); } });
-  canvas.addEventListener('pointercancel', () => down = null);
-  canvas.addEventListener('pointerup', e => { const d0 = down; down = null; if (!d0 || d0.moved) return; ray.setFromCamera(norm(e), cam); const hit = ray.intersectObjects(tappable, true)[0]; if (!hit) return; let o = hit.object; while (o && !o.userData.tap) o = o.parent; if (!o) return; const res = o.userData.tap.fn(hit); if (res !== false) { if (o.userData.tap.name !== 'orb' && o.userData.tap.name !== 'tree') sparkle(hit.point.x, hit.point.y, hit.point.z + .2); onTap(o.userData.tap.name); } });
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, pan: panTo, moved: false }; vel = 0; if (here.drags) { ray.setFromCamera(norm(e), cam); const h = ray.intersectObjects(here.drags.filter(o => o.visible), true)[0]; let o = h?.object; while (o && !o.userData.drag) o = o.parent; if (o && o.userData.drag.start()) down.held = o.userData.drag; } canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { const n = norm(e); aim.set(T.MathUtils.clamp(n.x - pan * -.12, -1, 1), T.MathUtils.clamp(n.y - .15, -1, 1)); if (!down) return; const dx = e.clientX - down.x; if (Math.hypot(dx, e.clientY - down.y) > 9) down.moved = true; if (down.held) { if (down.moved) down.held.move(spot(e, down.held.z + .15)); return; } if (down.moved && !here.still) { intro = 0; panTo = T.MathUtils.clamp(down.pan - dx * .011, -lim, lim); } });
+  canvas.addEventListener('pointercancel', () => { down?.held?.drop(new T.Vector3(0, -9, 0)); down = null; });
+  const spot = (e, z) => { ray.setFromCamera(norm(e), cam); return ray.ray.at((z - ray.ray.origin.z) / ray.ray.direction.z, new T.Vector3()); };
+  canvas.addEventListener('pointerup', e => { const d0 = down; down = null; if (!d0) return; if (d0.held) { d0.moved ? d0.held.drop(spot(e, d0.held.z + .15), ray) : d0.held.tap(); return; } if (here.anywhere) { here.anywhere(); return; } if (d0.moved) return; ray.setFromCamera(norm(e), cam); const hit = ray.intersectObjects(here.tappable, true)[0]; if (!hit) return; let o = hit.object; while (o && !o.userData.tap) o = o.parent; if (!o) return; const res = o.userData.tap.fn(hit); if (res !== false) { if (o.userData.tap.name !== 'orb' && o.userData.tap.name !== 'tree' && o.userData.tap.name !== 'bough') here.sparkle(hit.point.x, hit.point.y, hit.point.z + .2); onTap(o.userData.tap.name); } });
 
   const timer = new T.Timer(); let slow = 0, frames = 0;
-  renderer.setAnimationLoop(now => { timer.update(now); const raw = timer.getDelta(), dt = Math.min(.05, raw), t = timer.getElapsed(); pan += (panTo - pan) * (1 - Math.exp(-Math.min(raw, .3) * (intro ? 1.5 : 7))); pan = T.MathUtils.clamp(pan, -Math.max(lim, 4.2), Math.max(lim, 4.2)); cam.position.x = pan; cam.position.z = camZ; cam.lookAt(pan * .97, cam.aspect < .8 ? 2.2 : 2.15, 0); for (const f of ticks) f(t, dt); renderer.render(scene, cam);
+  renderer.setAnimationLoop(now => { timer.update(now); const raw = timer.getDelta(), dt = Math.min(.05, raw), t = timer.getElapsed(); pan += (panTo - pan) * (1 - Math.exp(-Math.min(raw, .3) * (intro ? 1.5 : 7))); pan = T.MathUtils.clamp(pan, -Math.max(lim, 4.2), Math.max(lim, 4.2)); cam.position.x = pan; cam.position.z = camZ; cam.lookAt(pan * .97, cam.aspect < .8 ? 2.2 : 2.15, 0); for (const f of here.ticks) f(t, dt); renderer.render(here.scene, cam);
     // slower phones: drop sharpness before dropping smoothness
     if (++frames > 60 && frames < 400) { slow += timer.getDelta() > .034 ? 1 : 0; if (frames === 399 && slow > 170) { renderer.setPixelRatio(1); renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); } } });
 
-  return { lookAt: x => { intro = 0; panTo = T.MathUtils.clamp(x, -lim, lim); }, flySleigh: () => { fly = 0; }, jolly: () => { jolly = 1.7; }, wave: () => { wave = 1.8; }, facePlayer: () => aim.set(0, 0) };
+  // Going between the rooms. Each is built on the first visit and remembers where she was looking.
+  function go(to) { if (to === view) return; places[to] ??= builders[to]({ environment: scene.environment, onEvent: onTap }); seen[view] = panTo; view = to; here = places[to]; intro = 0; vel = 0; pan = panTo = T.MathUtils.clamp(seen[to] || 0, -lim, lim); }
+  return { go, get view() { return view; }, stats: () => renderer.info.render, lookAt: x => { intro = 0; panTo = T.MathUtils.clamp(x, -lim, lim); }, flySleigh: () => { fly = 0; }, jolly: () => { jolly = 1.7; }, wave: () => { wave = 1.8; }, facePlayer: () => aim.set(0, 0) };
 }

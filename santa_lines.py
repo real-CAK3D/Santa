@@ -74,7 +74,7 @@ LINES = {
         ["What do we have here? Let me come closer.", "Hold very still, while I wipe the cookie crumbs off my glasses."],
     ],
     "clock": [
-        ["Let me look at my big clock."], ["Tick, tock, tick, tock!"], ["Time flies when you are having fun!"],
+        ["Let me look at my big clock."], ["Listen to my big old clock go tick tock!"], ["Time flies when you are having fun!"],
         ["Is it cookie time yet? Let me check."], ["The elves polished my clock this morning."],
     ],
     "trip": [
@@ -93,7 +93,7 @@ LINES = {
     "naughty": [
         ["Now, the naughty list. Oh my! It is only Pickle the elf.", "He ate all the gingerbread doors. But he said sorry!"],
         ["Let me see. Pickle again!", "He put jingle bells in my boots. I jingled all day long!"],
-        ["Only Pickle the elf, as usual.", "He painted a snowman green. It was pretty funny!"],
+        ["Well, it is only Pickle the elf again.", "He painted a snowman green. It was pretty funny!"],
         ["Oh, Pickle! He tied all my mittens together.", "Don't worry, he is helping me untie them."],
     ],
     # ---------- Santa's room ----------
@@ -166,7 +166,7 @@ LINES = {
     ],
     "sleeper": [
         ["Wake up, Pickle! There is work to do!"], ["Pickle is sleeping on the job again!"], ["He must be dreaming about gingerbread."],
-        ["Shh! No, wait. Wake him up!"], ["That elf can sleep anywhere!"],
+        ["Shh, he is sleeping. No, wait, wake him up!"], ["That elf can sleep anywhere!"],
     ],
     # ---------- the kitchen ----------
     "kitchen": [
@@ -190,7 +190,7 @@ LINES = {
         ["Pink, green, blue! What color comes next?"], ["Yum! Can I lick the spoon?"],
     ],
     "kettle": [
-        ["Hot cocoa is almost ready!"], ["With extra marshmallows, please!"], ["Listen to it whistle!"], ["Nothing beats cocoa on a snowy day."],
+        ["The hot cocoa is almost ready!"], ["With extra marshmallows, please!"], ["Listen to it whistle!"], ["Nothing beats cocoa on a snowy day."],
     ],
     "flour": [
         ["Oh my! Now there is flour in my beard."], ["Achoo! It looks like it is snowing in here!"],
@@ -213,7 +213,7 @@ LINES = {
     ],
     "snowman": [
         ["Let's build a snowman! Keep tapping, and dress him up."], ["He needs a nose! And maybe a hat."],
-        ["What a handsome snowman!"], ["Brr! I hope he is not cold."], ["Look at him! He looks just like my cousin."],
+        ["My, what a handsome snowman!"], ["Brr! I hope he is not cold."], ["Look at him! He looks just like my cousin."],
     ],
     # ---------- packing presents ----------
     "pack": [
@@ -232,7 +232,7 @@ LINES = {
         ["Here we go! Let's give every house a present."], ["Can you feel the wind? Tap when you see a chimney!"],
     ],
     "delivered": [
-        ["Right down the chimney! You are a wonderful helper."], ["Bullseye! What a great shot!"], ["Look, the lights came on!"],
+        ["Right down the chimney! You are a wonderful helper."], ["Wow, what a great shot!"], ["Look, the lights came on!"],
         ["Another happy house!"], ["Swoosh! Straight down the chimney!"], ["Merry Christmas, everyone!"],
     ],
     # ---------- her tree ----------
@@ -248,7 +248,7 @@ LINES = {
     ],
     "topper": [
         ["Perfect! Every tree needs something special on top."], ["Ooh, I like that one!"], ["Way up high! How did you reach it?"],
-        ["That looks beautiful up there."], ["Hmm, very fancy! What a good choice."],
+        ["That looks so beautiful up there!"], ["Hmm, very fancy! What a good choice."],
     ],
     "treedone": [
         [HO, "That is the prettiest Christmas tree I have ever seen!"],

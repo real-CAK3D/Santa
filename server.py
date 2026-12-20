@@ -804,7 +804,6 @@ def save_child(body: ChildIn, request: Request, _=Depends(family)):
 def record_lines():
     """Record everything Santa says often, in the background, so it plays instantly.
     Waits whenever someone is talking with him."""
-    done = set()
     while True:
         now = datetime.now()
         names = {n for n in sessions.values() if n} | {""}
@@ -815,14 +814,13 @@ def record_lines():
         todo += [s for reacts in friends.REACTS.values() for a in reacts.values() for v in a for s in v]
         for text in todo:
             text = clean(text)
-            if text in done:
+            if is_ready(text):
                 continue
             while waiting or time.time() - last_live < 20:
                 time.sleep(1)
             speak_soon(text, live=False).result()
-            done.add(text)
         print("Santa's everyday lines are all recorded.", flush=True)
-        new_lines.wait(1800)  # later: new names, and tomorrow's count of sleeps
+        new_lines.wait(300)  # later: new names, tomorrow's count of sleeps, and any recording that was thrown out
         new_lines.clear()
 
 

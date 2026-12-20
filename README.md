@@ -28,7 +28,8 @@ Add `-LocalOnly` to keep Santa off the internet. Press Ctrl+C to stop him.
 1. Open https://santa2you.vercel.app (Safari on iPhone, Chrome on Android).
 2. Type her name and the family passcode. The phone remembers both, and Santa greets her by name.
    If he says the name wrong, spell it the way it sounds.
-3. iPhone: Share, then Add to Home Screen. Android: menu, then Add to Home screen.
+3. A card offers to add Santa to the home screen. On Android tap its button. On iPhone it shows what to tap in the Share menu.
+   The new app opens already signed in. The card is also behind the lock in the corner.
 4. Press and hold the lock in the corner to add her age and a few things Santa should know.
 
 ## Places to play

@@ -12,6 +12,11 @@
 <meta name="apple-mobile-web-app-title" content="Santa">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+  // An iPhone with no manifest saves the address she is on now, which home.js needs. Android's "Add" offer can come before the rest has loaded.
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('[rel=manifest]').remove();
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.homePrompt = e; dispatchEvent(new Event('home-ready')); });
+</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,6 +124,17 @@
   <button id="countGo" hidden>Let's go!</button><button id="closeCount">Close</button>
 </dialog>
 
+<dialog id="home" aria-labelledby="homeTitle">
+  <img src="icon-192.png" width="96" height="96" alt="">
+  <h2 id="homeTitle">Add Santa to your home screen</h2>
+  <div data-for="button"><p>Then she can visit him with one tap. She will already be signed in.</p><button id="homeAdd">Add to home screen</button></div>
+  <ol data-for="iphone"><li>Tap <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M8 10H5v11h14V10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> in the browser bar. If you don't see it, tap <b>•••</b> first.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>, then open Santa from your home screen.</li></ol>
+  <ol data-for="menu"><li>Tap the browser's menu <b>⋮</b>.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Open Santa from your home screen.</li></ol>
+  <p data-for="inapp">This page is open inside another app. Open its menu, choose <b>Open in browser</b>, and sign in there to add Santa.</p>
+  <p data-for="done">Santa is on his way! In a few seconds, tap his picture on your home screen. She is already signed in.</p>
+  <button id="homeLater">Not now</button>
+</dialog>
+
 <dialog id="letter" aria-labelledby="letterTitle">
   <h2 id="letterTitle"></h2>
   <div id="letterText"></div>
@@ -167,9 +183,7 @@
     <label>What Santa knows about her<textarea id="kAbout" maxlength="780" rows="4" placeholder="Her pet, favorite toy, best friend, something she did well this year"></textarea></label>
     <button>Save</button>
   </form>
-  <details><summary>Put Santa on your phone</summary>
-    <p>iPhone: open this page in Safari, tap Share, then Add to Home Screen.</p>
-    <p>Android: open it in Chrome, tap the menu, then Add to Home screen.</p></details>
+  <button id="homeAgain" type="button" hidden>Add to home screen</button>
   <button id="closeGrown">Back to Santa</button>
 </dialog>
 <script type="module" src="app.js"></script>

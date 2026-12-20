@@ -1,3 +1,4 @@
+import { canAdd, offerHome } from './home.js';
 import { createWorld } from './world.js';
 import { LINK_ID } from './link.js';
 import { createMusic } from './music.js';
@@ -362,6 +363,7 @@ $('#closeGrown').onclick = () => grown.close();
 $('#kid').onsubmit = async e => { e.preventDefault(); try { await api('/api/child', { name: $('#kName').value, age: +$('#kAge').value, about: $('#kAbout').value }); await hello(); $('#state').textContent = 'Saved. Santa needs about a minute to learn to say her name.'; grown.scrollTop = 0; } catch (err) { $('#state').textContent = err.offline ? "Couldn't save. Santa's PC is not connected." : err.message; grown.scrollTop = 0; } };
 
 /* ---------- front door ---------- */
+$('#homeAgain').hidden = !canAdd; $('#homeAgain').onclick = () => { grown.close(); if (busy) cancel(); offerHome(token, friend); };
 const door = $('#door'), nameBox = $('#who'), codeBox = $('#code'), msg = $('#doorMsg');
 let friend = localStorage.getItem('santa-friend') || '';
 // 'new' asks for her name and the passcode. 'back' knows both. 'switch' asks only who is here now.
@@ -379,7 +381,7 @@ door.onsubmit = async e => {
   try {
     if (!base) await findSanta();
     if (mode === 'new') { token = (await (await api('/api/login', { code: codeBox.value, name })).json()).token; localStorage.setItem('santa-token', token); } else if (mode === 'switch') await api('/api/me', { name });
-    await hello(); codeBox.value = ''; talks = { '': [], claus: [], elf: [] }; msg.textContent = ''; comeIn(); world.wave();
+    await hello(); codeBox.value = ''; if (mode === 'new' && canAdd) { msg.textContent = ''; await offerHome(token, friend || name); actx.resume(); } talks = { '': [], claus: [], elf: [] }; msg.textContent = ''; comeIn(); world.wave();
     // "Who do I have here?" plays while her name is being recorded for the first time.
     newWish();
     turn(async () => { const door = count.waiting && count.today(), found = line('found'), job = door ? line('count_' + door.left) : count.sleeps() === 6 ? line('count_soon') : line('wish_' + wish.to); [...found, ...job].forEach(s => voice(s).catch(() => {})); const day = new Date(), special = day.getMonth() !== 11 ? '' : day.getDate() === 24 ? 'eve' : day.getDate() === 25 ? 'xmas' : day.getDate() > 25 ? 'day_after' : ''; await say(line('hello')); world.jolly(); await say(found); if (special && !door) await say(line(special)); await say(job); if (door && !document.querySelector('dialog[open]')) count.show(); });

@@ -97,6 +97,10 @@ button { cursor:pointer; border:0; }
 #doors .done::after { content:'★'; position:absolute; z-index:1; left:8px; bottom:-4px; font-size:2rem; line-height:1; color:var(--candle); text-shadow:0 0 3px #3a1712, 0 2px 0 #3a1712; }
 #doors .shake { animation:shake .4s; } @keyframes shake { 25% { transform:translateX(-5px); } 50% { transform:translateX(5px); } 75% { transform:translateX(-3px); } }
 #countJob { margin:16px 0 2px; font-weight:800; font-size:1.3rem; } #countHow { margin:0 0 14px; min-height:1.4em; } #countGo { background:var(--candle); color:var(--ink); font-size:1.25rem; margin-right:8px; } #count #closeCount { background:#46090f; }
+#home { background:var(--milk); border-radius:28px; padding:24px 22px; text-align:center; max-height:94vh; overflow:auto; } #home img { border-radius:22px; margin:0 auto 12px; display:block; }
+#home [data-for] { display:none; } #home[data-state=button] [data-for=button], #home[data-state=iphone] [data-for=iphone], #home[data-state=menu] [data-for=menu], #home[data-state=inapp] [data-for=inapp], #home[data-state=done] [data-for=done] { display:block; }
+#home p { margin:0 0 16px; font-size:1.1rem; line-height:1.4; } #home ol { margin:0 0 18px; padding-left:1.5em; text-align:left; font-size:1.15rem; line-height:1.45; } #home li { margin-bottom:.5em; } #home li svg { width:1.3em; vertical-align:-.25em; color:#1466d8; }
+#homeAdd { width:100%; margin-bottom:10px; font-size:1.25rem; } #home #homeLater { background:none; color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
 #letter { box-sizing:border-box; padding:14px; border-radius:22px; text-align:center; max-height:94vh; overflow:auto; background:repeating-linear-gradient(45deg, var(--berry) 0 16px, var(--milk) 16px 32px); }
 #letter::backdrop { background:#140c0a99; } #letter[open] { animation:unfold .7s cubic-bezier(.2,.9,.3,1.15); } @keyframes unfold { from { transform:translateY(20vh) scale(.2); opacity:0; } }
 #letter > * { background:var(--milk); margin:0; } #letter h2 { padding:26px 18px 12px; border-radius:12px 12px 0 0; color:var(--berry); font-size:2rem; }

@@ -97,6 +97,12 @@ button { cursor:pointer; border:0; }
 #doors .done::after { content:'★'; position:absolute; z-index:1; left:8px; bottom:-4px; font-size:2rem; line-height:1; color:var(--candle); text-shadow:0 0 3px #3a1712, 0 2px 0 #3a1712; }
 #doors .shake { animation:shake .4s; } @keyframes shake { 25% { transform:translateX(-5px); } 50% { transform:translateX(5px); } 75% { transform:translateX(-3px); } }
 #countJob { margin:16px 0 2px; font-weight:800; font-size:1.3rem; } #countHow { margin:0 0 14px; min-height:1.4em; } #countGo { background:var(--candle); color:var(--ink); font-size:1.25rem; margin-right:8px; } #count #closeCount { background:#46090f; }
+#letter { box-sizing:border-box; padding:14px; border-radius:22px; text-align:center; max-height:94vh; overflow:auto; background:repeating-linear-gradient(45deg, var(--berry) 0 16px, var(--milk) 16px 32px); }
+#letter::backdrop { background:#140c0a99; } #letter[open] { animation:unfold .7s cubic-bezier(.2,.9,.3,1.15); } @keyframes unfold { from { transform:translateY(20vh) scale(.2); opacity:0; } }
+#letter > * { background:var(--milk); margin:0; } #letter h2 { padding:26px 18px 12px; border-radius:12px 12px 0 0; color:var(--berry); font-size:2rem; }
+#letterText { padding:0 20px; font-size:1.3rem; line-height:1.4; } #letterText p { margin:0; padding-bottom:.7em; } #letterFrom { padding:2px 20px 20px; font-size:1.4rem; font-weight:800; color:var(--pine); }
+#letter .now { text-decoration:underline; text-decoration-color:var(--candle); text-decoration-thickness:.22em; text-underline-offset:.2em; text-decoration-skip-ink:none; }
+#letter button { display:block; width:100%; border-radius:0; background:var(--pine); } #letter #closeLetter { border-radius:0 0 12px 12px; background:var(--berry); }
 #toSanta { position:fixed; left:calc(50% + 46px); translate:-50% 0; top:calc(176px + env(safe-area-inset-top)); max-width:150px; padding:.7em .9em .6em; border-radius:20px; background:var(--candle); color:var(--ink); font-weight:800; font-size:1.1rem; line-height:1.1; box-shadow:0 6px 0 #b97f22; animation:wished 1.4s ease-in-out infinite; }
 
 #camBox { aspect-ratio:1; border-radius:22px; overflow:hidden; background:#2b1512; border:6px solid #c98f4e; max-height:52vh; margin:0 auto; }

@@ -119,6 +119,15 @@ def is_ready(text):
     return not words or clean(text) in waiting or recording(words).exists()
 
 
+def letter_for(name):
+    """The family's Christmas letter: a greeting, the letter itself, and who it is from. It stays on this PC."""
+    try:
+        text = (DATA / "letter.txt").read_text(encoding="utf-8-sig")
+    except OSError:
+        return []
+    return [line.strip().replace("{name}", name or "sweetheart") for line in text.splitlines() if line.strip()]
+
+
 def ready_ones(versions):
     """New lines take a while to record. Until then, only offer the ones that can play at once."""
     return [v for v in versions if all(is_ready(s) for s in v)] or [random.choice(versions)]
@@ -588,7 +597,7 @@ def history_msgs(history):
 def hello(request: Request, kid=Depends(family)):
     kid["news"] = todays_news[request.state.digest] = random.choice(NEWS)
     threading.Thread(target=warm_up, args=(kid,), daemon=True).start()
-    return {**kid, "ears": bool(whisper_proc), "lines": {k: ready_ones(v) for k, v in lines_for(kid["name"]).items()}}
+    return {**kid, "ears": bool(whisper_proc), "letter": letter_for(kid["name"]), "lines": {k: ready_ones(v) for k, v in lines_for(kid["name"]).items()}}
 
 
 def warm_up(kid):
@@ -807,7 +816,8 @@ def record_lines():
     while True:
         now = datetime.now()
         names = {n for n in sessions.values() if n} | {""}
-        todo = [clean(t) for n in sorted(names) for versions in lines_for(n).values() for v in versions for t in v]
+        todo = [t for n in sorted(names) for t in letter_for(n)]
+        todo += [clean(t) for n in sorted(names) for versions in lines_for(n).values() for v in versions for t in v]
         todo += [s for _, a in ANSWERS for v in (a(now) if callable(a) else a) for s in v if not re.search(r"clock says", s)]
         todo += [s for _, _, replies in TOPICS.values() for v in replies for s in v]
         todo += [s for answers in friends.ANSWERS.values() for _, a in answers for v in a for s in v]

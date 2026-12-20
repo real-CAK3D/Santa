@@ -303,7 +303,7 @@ $('#toSanta').onclick = async () => {
 };
 
 /* ---------- five days until Christmas ---------- */
-const count = createCountdown({ sound: s => s === 'open' ? [523, 784, 1047, 1568].forEach((f, i) => bell(f, i * .09)) : tone(260, 0, .2, .1, 'triangle', 200), onPick: key => { if (busy) cancel(); turn(id => say(line(key), id)); }, onOpen: async d => { quest = d; if (d.to === 'gift') { await visit('room'); world.lookAt(0); if (count.did(25)) return world.cozy.keepBell(); return world.cozy.gift(); } visit(d.to); } });
+const count = createCountdown({ sound: s => s === 'open' ? [523, 784, 1047, 1568].forEach((f, i) => bell(f, i * .09)) : tone(260, 0, .2, .1, 'triangle', 200), onPick: key => { if (busy) cancel(); turn(id => say(line(key), id)); }, onOpen: async d => { quest = d; if (d.to === 'gift') { await visit('room'); world.lookAt(0); if (count.did(25)) { world.cozy.keepBell(); return openLetter(); } return world.cozy.gift(); } visit(d.to); } });
 let quest = null; const days = $('#days');
 function showDays() { days.hidden = !count.active || !door.classList.contains('gone'); $('#daysLeft').textContent = count.sleeps() || '🔔'; $('#daysWord').textContent = ['Christmas', 'sleep'][count.sleeps()] || 'sleeps'; days.classList.toggle('waiting', count.waiting); days.setAttribute('aria-label', `${count.sleeps()} sleeps until Christmas. Open the doors`); world.cozy.candles(count.candles); if (count.did(25)) world.cozy.keepBell(); else if (count.today()?.left === 0) world.cozy.gift(); }
 days.onclick = () => { if (busy) cancel(); count.show(); };
@@ -312,7 +312,26 @@ function jobDone(where) {
   if (!quest || quest.to !== where || !count.finish(quest)) return false; quest = null; if (wish?.to === where) wish.done = true; showDays(); star(2, ''); jingle();
   setTimeout(async () => { if (busy) cancel(); await visit('room'); world.lookAt(-1.9); turn(id => say(line('count_done'), id)); }, 2200); return true;
 }
-function openGift() { quest = null; const first = count.finish({ date: 25 }); jingle(); if (busy) cancel(); turn(async id => { await say(line('bigbox'), id); }); if (first) star(5, ''); setTimeout(showDays, 9000); }
+// The bell comes out first, then the family's letter. The letter opens even if Santa's PC is off; then she can still read it.
+async function openGift() {
+  quest = null; const first = count.finish({ date: 25 }); jingle(); if (busy) cancel(); if (first) star(5, '');
+  await Promise.all([turn(id => say(who.lines.bigbox.flat(), id)), sleep(3200)]); showDays(); openLetter();
+}
+const letterBox = $('#letter'); let letter = []; try { letter = JSON.parse(localStorage.getItem('santa-letter')) || []; } catch { /* it comes with the next hello */ }
+function keepLetter(l) { if (!l?.length) return; letter = l; try { localStorage.setItem('santa-letter', JSON.stringify(l)); } catch { /* the phone is full */ } }
+function openLetter() {
+  if (letter.length < 2 || letterBox.open) return; $('#letterTitle').textContent = letter[0]; $('#letterFrom').textContent = letter.at(-1);
+  $('#letterText').replaceChildren(...letter.slice(1, -1).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+  document.querySelectorAll('dialog[open]').forEach(d => d.close()); letterBox.showModal(); letterBox.scrollTop = 0; readLetter();
+}
+function readLetter() {
+  if (busy) cancel(); if (!ready) return; const spots = [$('#letterTitle'), ...$('#letterText').children, $('#letterFrom')], mark = el => spots.forEach(s => s.classList.toggle('now', s === el));
+  turn(async id => {
+    letter.forEach(t => voice(t).catch(() => {}));
+    try { if (who.lines.letter) await say(line('letter'), id); for (const [i, el] of spots.entries()) { mark(el); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); await say([letter[i]], id); await sleep(350); check(id); } mark(); if (who.lines.letter_end) await say(line('letter_end'), id); } finally { if (id === turnId) mark(); }
+  });
+}
+$('#letterAgain').onclick = readLetter; $('#closeLetter').onclick = () => letterBox.close(); letterBox.onclose = () => { if (busy) cancel(); jingle(); };
 // The app was away for a while: Santa is back in his own clothes, and it may be a new day.
 let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } if (left && Date.now() - left > 600000) world.undress(); if (ready) showDays(); });
 
@@ -352,7 +371,7 @@ function doorFor(mode) {
 }
 function showDoor() { ready = false; doorFor('new'); door.classList.remove('gone'); dock.hidden = gear.hidden = $('#side').hidden = noteBtn.hidden = $('#days').hidden = true; }
 function comeIn() { door.classList.add('gone'); dock.hidden = gear.hidden = $('#side').hidden = noteBtn.hidden = false; showDays(); setMusic(musicOn); }
-async function hello() { who = await (await api('/api/hello')).json(); ready = true; if (who.name) localStorage.setItem('santa-friend', friend = who.name); load('think'); load('more'); }
+async function hello() { who = await (await api('/api/hello')).json(); ready = true; if (who.name) localStorage.setItem('santa-friend', friend = who.name); keepLetter(who.letter); load('think'); load('more'); }
 let retry; function retrySoon() { clearTimeout(retry); retry = setTimeout(async () => { try { await findSanta(); await hello(); show('Santa is awake!', 3000); } catch { if (token) retrySoon(); } }, 75000); }
 $('#other').onclick = () => { nameBox.value = ''; doorFor('switch'); nameBox.focus(); };
 door.onsubmit = async e => {

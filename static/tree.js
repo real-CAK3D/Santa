@@ -57,7 +57,7 @@ const toppers = [g => mesh(solid(starShape(.42, .18), .09), new T.MeshStandardMa
   g => snowflake(g, .42, mat(0xe8f6ff, .2, { emissive: 0x6fb4e0, emissiveIntensity: .9 }))].map((f, i) => () => { const g = new T.Group(); f(g); if (i === 3) g.children.forEach(c => c.position.y += .38); return g; });
 
 export function createTree({ environment, onEvent }) {
-  const P = place(0x16305a, environment), { scene, ticks, tap, sparkle } = P, state = load(), save = () => localStorage.setItem(KEY, JSON.stringify({ ...state, o: hung.map(h => h.data) }));
+  const P = place(0x16305a, environment), { scene, ticks, tap, sparkle } = P, state = load(), save = () => localStorage.setItem(KEY, JSON.stringify({ ...state, o: hung.filter(h => !h.off).map(h => h.data) }));
   P.still = true; // the whole tree fits, so a missed ornament never swings the view away
   nightSky(scene); snowfall(scene, ticks, 220); scene.add(new T.HemisphereLight(0xbcd4ff, 0x4a5a80, .8)); lamp(scene, 0xffe6c0, 95, 2.4, 7, 7);
   const snow = mat(0xf2f7ff, 1), wood = mat(0x7a4326, .75), dark = mat(0x4a2716, .9), ground = mesh(new T.PlaneGeometry(34, 22), snow, 0, 0, 0, scene); ground.rotation.x = -Math.PI / 2;
@@ -97,10 +97,10 @@ export function createTree({ environment, onEvent }) {
   function hang(kind, a, y, c, fresh) {
     const g = new T.Group(), v = kinds[kind][c % kinds[kind].length].clone(); g.add(v); scene.add(g); const h = { g, data: [kind, +a.toFixed(3), +y.toFixed(3), c], pop: fresh ? 0 : 1, sw: fresh ? 1 : 0, ph: R(0, 6) }; spotFor([a, y], g); h.v = v; hung.push(h);
     // She can swing it, move it somewhere else, or pull it off the tree.
-    let held = false; g.userData.drag = { z: g.position.z + .2, start: () => h.pop === 1, move: p => { held = true; g.position.copy(p); }, tap: () => { h.sw = 1; onEvent('orb'); }, drop: (p, ray) => { const at = onTree(ray); if (at) { h.data[1] = +at[0].toFixed(3); h.data[2] = +at[1].toFixed(3); h.sw = 1; onEvent('orb'); spotFor(at, g); g.userData.drag.z = g.position.z + .2; } else if (ray && held) { h.off = 1; } else spotFor([h.data[1], h.data[2]], g); held = false; save(); } };
+    let held = false; g.userData.drag = { z: g.position.z + .2, start: () => h.pop === 1 && !h.off, move: p => { held = true; g.position.copy(p); }, tap: () => { h.sw = 1; onEvent('orb'); }, drop: (p, ray) => { const at = onTree(ray); if (at) { h.data[1] = +at[0].toFixed(3); h.data[2] = +at[1].toFixed(3); h.sw = 1; onEvent('orb'); spotFor(at, g); g.userData.drag.z = g.position.z + .2; } else if (ray && held) { h.off = 1; } else spotFor([h.data[1], h.data[2]], g); held = false; save(); } };
     P.drags.push(g); if (hung.length > MAX) remove(hung[0]); return h;
   }
-  ticks.push((t, dt) => { for (let i = hung.length - 1; i >= 0; i--) { const h = hung[i]; if (h.off) { h.off -= dt * 2.5; h.g.position.y -= dt * 3; h.g.scale.setScalar(Math.max(.01, h.off)); if (h.off <= 0) { remove(h); save(); } continue; } h.pop = Math.min(1, h.pop + dt * 3.2); h.sw = Math.max(0, h.sw - dt * .7); h.g.scale.setScalar(h.pop < 1 ? Math.max(.01, Math.sin(h.pop * 2.2) * 1.2) : 1); h.v.rotation.z = Math.sin(t * 9 + h.ph) * h.sw * .5; } });
+  ticks.push((t, dt) => { for (let i = hung.length - 1; i >= 0; i--) { const h = hung[i]; if (h.off) { h.off -= dt * 2.5; if (h.off < 1) h.g.position.y -= dt * 3; h.g.scale.setScalar(T.MathUtils.clamp(h.off, .01, 1)); if (h.off <= 0) { remove(h); save(); } continue; } h.pop = Math.min(1, h.pop + dt * 3.2); h.sw = Math.max(0, h.sw - dt * .7); h.g.scale.setScalar(h.pop < 1 ? Math.max(.01, Math.sin(h.pop * 2.2) * 1.2) : 1); h.v.rotation.z = Math.sin(t * 9 + h.ph) * h.sw * .5; } });
   state.o.forEach(o => hang(...o)); let done = false, saved = localStorage.getItem(KEY);
   // She may have hung something on the tree in Santa's room since she was last here.
   P.enter = () => { if (localStorage.getItem(KEY) === saved) return; while (hung.length) remove(hung[0]); load().o.forEach(o => hang(...o)); }; P.leave = () => { saved = localStorage.getItem(KEY); }; const finished = () => state.s === 5 && state.t > 0 && hung.length >= 10; done = finished();
@@ -124,5 +124,8 @@ export function createTree({ environment, onEvent }) {
   let spin = 0; ticks.push((t, dt) => { spin = Math.max(0, spin - dt); drum.rotation.z += dt * (spin ? 9 : .25); }); tap(reel, 'reel', () => { spin = 1.3; if (state.s < 5) state.s++; else state.m = (state.m + 1) % 4; check(); });
   const stand = post(1.2), next = new T.Group(); next.position.set(0, 1.8, 0); stand.add(next); const offer = () => { next.clear(); const g = toppers[state.t % 4](); g.scale.setScalar(.72); next.add(g); }; offer(); ticks.push(t => { next.rotation.y = Math.sin(t) * .5; next.position.y = 1.82 + Math.sin(t * 2) * .03; });
   tap(stand, 'topper', () => { state.t = state.t % 4 + 1; crown(); pop = 0; offer(); sparkle(0, TOP, Z + .4); check(); });
+  // Starting over: everything drops off, from the top down, and the tree is bare again.
+  P.dressed = () => state.s > 0 || state.t > 0 || hung.some(h => !h.off);
+  P.startOver = () => { hung.forEach(h => { h.pop = 1; h.off = 1 + (TOP - h.data[2]) * .35; }); state.s = state.m = state.t = 0; strings.forEach(im => { im.userData.n = im.count = 0; im.visible = false; }); crown(); offer(); done = false; sparkle(0, 2.6, Z + 1.2); save(); };
   return P;
 }

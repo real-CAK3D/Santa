@@ -159,6 +159,7 @@ const pop = (f, a = 0) => tone(f, a, .12, .1, 'triangle', f * 1.6), thud = () =>
 // Sounds that never make Santa talk.
 const SOUNDS = { munch: () => { for (const a of [0, .09]) tone(210 + Math.random() * 80, a, .06, .12, 'square', 90); }, sip: () => { for (let i = 0; i < 5; i++) tone(330 + i * 40, i * .13, .1, .05, 'sine', 520 + i * 40); }, munching: () => pop(440), sprinkle: () => tone(1500 + Math.random() * 1400, 0, .06, .04, 'triangle'), spread: () => tone(300, 0, .28, .07, 'sine', 620), goldbell: () => { jingle(); bell(1568); bell(2093, .12); bell(1568, .5); bell(2093, .62); }, note: f => bell(f), flip: () => tone(420, 0, .09, .07, 'triangle', 720), swish: () => tone(700, 0, .22, .05, 'sine', 240), plink: n => bell([523, 587, 659, 784, 880][(n - 1) % 5] * 2), chime: () => [523, 659, 784, 1047, 1319].forEach((f, i) => bell(f, i * .1)), poof2: () => { pop(520); pop(780, .09); } };
 function tapped(name, v) {
+  if (world.view === 'bigtree') setTimeout(treeButton, 50);
   if (SOUNDS[name]) return SOUNDS[name](v);
   if (name === 'liftoff') return jingle();
   if (name === 'bake') return visit('bake');
@@ -192,7 +193,7 @@ const world = createWorld($('#room'), { onTap: tapped, level });
 const PLACES = { bake: 'The cookie table. Pick a frosting or sprinkles, then touch the cookies', room: "Santa's living room", shop: 'The elves in their workshop', kitchen: "Mrs. Claus's kitchen", stable: 'The stable. Drag a snack to the reindeer who wants it', pack: 'The packing table. Put the toy in the picture into the box', bigtree: 'Your Christmas tree. Drag ornaments onto it, and tap the lights and the topper', ride: 'The sleigh ride. Tap to drop presents down the chimneys', snow: 'A snowball fight. Tap the elves when they pop up', match: 'Picture cards. Turn over two that are the same', bells: 'Christmas bells. Tap the bell that glows to play a song', slide: 'The snowy slide. Move your finger left and right to steer', dress: 'Dress up Santa. Tap the things on the table' }, map = $('#map'); let moving = false;
 async function visit(to) {
   map.close(); if (to === 'draw') return drawing(); if (to === 'story') return storyTime(); if (moving || world.view === to) return; moving = true; const room = $('#room'); room.classList.add('away'); await sleep(260);
-  $('#toSanta').hidden = true; world.go(to); if (friendHere()) { load('think'); load('more'); } room.setAttribute('aria-label', PLACES[to] + '. Tap things to play.'); room.classList.remove('away'); moving = false; if (!busy && !holding) music.set(bed());
+  $('#toSanta').hidden = true; world.go(to); treeButton(); if (friendHere()) { load('think'); load('more'); } room.setAttribute('aria-label', PLACES[to] + '. Tap things to play.'); room.classList.remove('away'); moving = false; if (!busy && !holding) music.set(bed());
   if (to !== 'room' && ready && !busy && !lastSaid['in ' + to]) { lastSaid['in ' + to] = 1; turn(() => say(line(to))); }
 }
 $('#go').onclick = () => { showWish(); map.querySelectorAll('[data-to]').forEach(b => b.setAttribute('aria-current', b.dataset.to === world.view)); map.showModal(); };
@@ -302,6 +303,11 @@ $('#toSanta').onclick = async () => {
   const here = world.here, list = here.take?.() || []; if (!list.length) return; here.sent = true; $('#toSanta').hidden = true; savePlate(list); world.cozy.plate(list); if (busy) cancel();
   if (ready) await turn(id => say(line('plate'), id)); if (world.view === 'bake') await visit('room'); world.lookAt(.3); if (!jobDone('bake')) star();
 };
+
+/* ---------- a new tree ---------- */
+function treeButton() { $('#treeNew').hidden = world.view !== 'bigtree' || !world.here.dressed?.(); }
+$('#treeNew').onclick = () => $('#bare').showModal(); $('#bareNo').onclick = () => $('#bare').close();
+$('#bareYes').onclick = () => { $('#bare').close(); world.here.startOver?.(); treeButton(); jingle(); if (busy) cancel(); if (ready && who.lines.tree_new) turn(id => say(line('tree_new'), id)); };
 
 /* ---------- five days until Christmas ---------- */
 const count = createCountdown({ sound: s => s === 'open' ? [523, 784, 1047, 1568].forEach((f, i) => bell(f, i * .09)) : tone(260, 0, .2, .1, 'triangle', 200), onPick: key => { if (busy) cancel(); turn(id => say(line(key), id)); }, onOpen: async d => { quest = d; if (d.to === 'gift') { await visit('room'); world.lookAt(0); if (count.did(25)) { world.cozy.keepBell(); return openLetter(); } return world.cozy.gift(); } visit(d.to); } });

@@ -496,6 +496,7 @@ MORE = {
     "count_1": [["It is Christmas Eve! Only one more night!", "Let me read you my favorite story before the big ride."]],
     "count_0": [["Merry Christmas! The big day is here at last!", "There is a surprise for you, right here in my room."]],
     "count_done": [["You did it! Look, a new candle is shining over my fireplace."], ["Thank you, my dear! I just lit a candle for you, by the fire."], ["Wonderful! One more candle is glowing, just because of you."]],
+    "tree_new": [["A brand new tree! What will you hang on it first?"], ["All clean! Now you can make it any way you like."], ["Oh, I love a fresh start! Pick your favorite ornament."]],
     "letter": [["Wait, there is something else in the box. It is a letter!", "Let me read it to you."], ["Oh, look! There is a letter in here, and it is just for you.", "Come close, and I will read it to you."]],
     "letter_end": [["Oh my. That one made my old heart feel warm.", "You are loved so very much. Merry Christmas, my dear!"], ["What a beautiful letter.", "Keep it close, and remember how much you are loved."]],
     "bigbox": [["Open it, open it! It is from all of us at the North Pole."], ["A golden sleigh bell, right off my own sleigh!", "Ring it whenever you want to think of me."]],

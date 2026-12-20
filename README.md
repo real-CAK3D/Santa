@@ -38,7 +38,7 @@ Tap **Let's play** to open the map. Games earn gold stars, and every 3 stars is 
 
 | Place | What she can do |
 | --- | --- |
-| My Christmas tree | Drag on ornaments, wind on lights, pick the topper. It stays the way she left it |
+| My Christmas tree | Drag on ornaments, wind on lights, pick the topper. It stays the way she left it, until she taps Start over |
 | Santa's room | Santa sits in his big chair. Tap the cookies, milk or cocoa and he has some. Her tree stands here, and he keeps on whatever she dressed him in until the app is closed |
 | Reindeer | Give each one the snack in its bubble, and dress up a snowman |
 | Presents | Put the toy in the picture into the box |

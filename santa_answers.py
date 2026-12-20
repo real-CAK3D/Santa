@@ -15,8 +15,8 @@ def sleeps(t):
     if n == 0:
         return [["Today is the day! Merry Christmas!"], ["It is Christmas Day today!", "Hip hip hooray!"]]
     if n == 1:
-        return [["Just one more sleep! Tonight is Christmas Eve!"], ["Christmas is tomorrow!", "I can hardly wait!"]]
-    return [[f"Only {n} more sleeps until Christmas!", "My elves are counting too!"],
+        return [["Just one more night! Tonight is Christmas Eve!"], ["Christmas is tomorrow!", "I can hardly wait!"]]
+    return [[f"Only {n} more nights until Christmas!", "My elves are counting too!"],
             [f"Christmas is in {n} days!", "I had better hurry up."],
             [f"Just {n} more days!", "The reindeer are getting so excited."]]
 
@@ -33,7 +33,7 @@ ANSWERS = [
       ["Let's play some music on my bells!", "You can find them on the map."],
       ["Will you draw a picture for me?", "You can choose where we hang it!"],
       ["Can you find Peppermint the elf?", "He is up to something silly in every room."]]),
-    (["How many days until Christmas?", "How long until Christmas?", "When is Christmas?", "How many sleeps until Christmas?", "Is it almost Christmas?", "How many days left until Christmas?", "How long is it until Christmas?", "When is Christmas coming?"], sleeps),
+    (["How many days until Christmas?", "How long until Christmas?", "When is Christmas?", "How many sleeps until Christmas?", "How many nights until Christmas?", "Is it almost Christmas?", "How many days left until Christmas?", "How long is it until Christmas?", "When is Christmas coming?"], sleeps),
     (["What time is it?", "What's the time?", "Can you tell me the time?", "What time is it at the North Pole?", "What is the time?", "What time is it there?"], clock),
     (["What do your reindeer eat?", "What do reindeer like to eat?", "What does Rudolph eat?", "Do reindeer eat carrots?", "What do reindeer eat?", "What do you feed your reindeer?", "What do you feed the reindeer?", "What do the reindeer like?"],
      [["They love crunchy carrots and sweet hay!", "Rudolph always asks for one more carrot."],

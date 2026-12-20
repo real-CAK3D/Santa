@@ -20,7 +20,7 @@ CLAUS = {
     "shelfelf": [["Peppermint! Get out of my kitchen this minute!"], ["That little elf is always after my cookies."], ["Oh, Peppermint! What are you doing up there?"]],
     "think": [["Let me see now, dear."], ["Hmm, let me wipe my hands and think."], ["Oh, what a thing to ask! One moment, sweetheart."], ["Well now, let me think about that."]],
     "more": [["Let me just stir this pot while I think."], ["I almost have it, dear."], ["Oh, where did I put my glasses?"], ["One moment, the timer is ringing."]],
-    "day": [["Good morning, dear! I have a very important job for you today."], ["Only a few more sleeps! I am baking as fast as I can."]],
+    "day": [["Good morning, dear! I have a very important job for you today."], ["Only a few more nights! I am baking as fast as I can."]],
     "xmas": [["Merry Christmas, sweetheart! I made you a kitchen full of hugs."], ["Merry Christmas, my dear! Santa is home, and he is very sleepy."]],
 }
 HELPER = {

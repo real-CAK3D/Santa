@@ -306,7 +306,7 @@ $('#toSanta').onclick = async () => {
 /* ---------- five days until Christmas ---------- */
 const count = createCountdown({ sound: s => s === 'open' ? [523, 784, 1047, 1568].forEach((f, i) => bell(f, i * .09)) : tone(260, 0, .2, .1, 'triangle', 200), onPick: key => { if (busy) cancel(); turn(id => say(line(key), id)); }, onOpen: async d => { quest = d; if (d.to === 'gift') { await visit('room'); world.lookAt(0); if (count.did(25)) { world.cozy.keepBell(); return openLetter(); } return world.cozy.gift(); } visit(d.to); } });
 let quest = null; const days = $('#days');
-function showDays() { days.hidden = !count.active || !door.classList.contains('gone'); $('#daysLeft').textContent = count.sleeps() || '🔔'; $('#daysWord').textContent = ['Christmas', 'sleep'][count.sleeps()] || 'sleeps'; days.classList.toggle('waiting', count.waiting); days.setAttribute('aria-label', `${count.sleeps()} sleeps until Christmas. Open the doors`); world.cozy.candles(count.candles); if (count.did(25)) world.cozy.keepBell(); else if (count.today()?.left === 0) world.cozy.gift(); }
+function showDays() { days.hidden = !count.active || !door.classList.contains('gone'); $('#daysLeft').textContent = count.sleeps() || '🔔'; $('#daysWord').textContent = ['Christmas', 'night'][count.sleeps()] || 'nights'; days.classList.toggle('waiting', count.waiting); days.setAttribute('aria-label', `${count.sleeps()} nights until Christmas. Open the doors`); world.cozy.candles(count.candles); if (count.did(25)) world.cozy.keepBell(); else if (count.today()?.left === 0) world.cozy.gift(); }
 days.onclick = () => { if (busy) cancel(); count.show(); };
 // True when this finished the job behind today's door.
 function jobDone(where) {

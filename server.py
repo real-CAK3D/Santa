@@ -490,7 +490,7 @@ def ask_santa(msgs, most=2, opening=(), who=""):
 SKIP = set("a an the do does did is are to of at for your santa claus right now please so very really much more just "
            "oh um uh and well okay ok hey today can could will would that there".split())
 SAME = {"til": "until", "till": "until", "colour": "color", "favourite": "favorite", "reindeers": "reindeer", "kinds": "kind",
-        "sleeps": "day", "sleep": "day", "gifts": "present", "bye": "goodbye", "mom": "mommy", "dad": "daddy"}
+        "sleeps": "day", "sleep": "day", "nights": "day", "gifts": "present", "bye": "goodbye", "mom": "mommy", "dad": "daddy"}
 
 
 def gist(text):

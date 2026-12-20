@@ -60,7 +60,7 @@ The music button turns the carols on or off. The app plays them itself from old 
 
 ## The last five days
 
-The green button counts the sleeps. From December 20 a new door opens each day, with one job behind it: decorate the tree,
+The green button counts the nights. From December 20 a new door opens each day, with one job behind it: decorate the tree,
 frost cookies, feed the reindeer, pack presents, and the Christmas Eve story. Each finished job lights a candle over the fireplace.
 On Christmas morning there is a present on Santa's lap, with a bell and a letter from the family that Santa reads aloud.
 The letter is `data\letter.txt`: the first line is the greeting, the last is who it is from, and `{name}` becomes her name. Change it any time.

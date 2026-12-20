@@ -147,6 +147,8 @@ def plan(text):
     if not words or recording(words).exists():
         return None
     who, words = speaker(words)
+    for word, sound in cfg.get("say_as", {}).items():  # she reads the real word; the voice gets one it says correctly
+        words = re.sub(rf"\b{re.escape(word)}\b", lambda _: sound, words)
     return fast.plan(words, cfg["temperature"], who)
 
 

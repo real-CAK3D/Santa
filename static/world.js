@@ -1,12 +1,16 @@
 // Santa's room in 3D. Everything is built from shapes here: no downloaded models.
 import * as T from './vendor/three.js';
-import { C, R, still, mat, velvet, mesh, ball, box, canvasTex, fluff, ring, gold, blush, toys, makeElf, makeDeer, makeSparkle, snowMat } from './kit.js';
+import { C, R, still, mat, velvet, mesh, ball, box, canvasTex, fluff, ring, gold, blush, toys, makeElf, makeDeer, makeSparkle, snowMat, pictureFrame, chatter } from './kit.js';
+import { createShelf } from './shelf.js';
 import { addFun } from './fun.js';
 import { createShop } from './shop.js';
 import { createKitchen } from './kitchen.js';
 import { createStable, createPacking, createRide } from './games.js';
-import { createTree } from './tree.js';
+import { createTree, roomTree } from './tree.js';
 import { createSnow, createMatch, createBells, createSlide, createDress } from './play.js';
+import { createBake } from './bake.js';
+import { bigChair, createCozy } from './cozy.js';
+import { PLAIN, outfit, makeCoat, paintHair, wardrobe } from './wardrobe.js';
 
 export function createWorld(canvas, { onTap, level }) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -98,14 +102,15 @@ export function createWorld(canvas, { onTap, level }) {
   let ringing = 0; ticks.push((t, dt) => { ringing = Math.max(0, ringing - dt); clock.rotation.z = ringing ? Math.sin(t * 45) * .06 : 0; }); tap(clock, 'clock', () => { ringing = 1; });
 
   // ---------- Santa ----------
-  const santa = new T.Group(); santa.position.set(0, 0, .15); scene.add(santa);
+  const santa = new T.Group(); santa.position.set(0, 0, .15); scene.add(santa); bigChair(scene); chatter.level = level;
   const red = velvet(C.coat), fur = mat(C.fur, 1, { emissive: 0x3a332c }), skin = new T.MeshPhysicalMaterial({ color: C.skin, roughness: .55, sheen: .5, sheenColor: new T.Color(0xff9a80), sheenRoughness: .6 });
-  const coat = mesh(new T.LatheGeometry([[.02, .1], [.95, .1], [1.08, .5], [1.1, .95], [1.0, 1.4], [.78, 1.85], [.5, 2.15], [.02, 2.25]].map(p => new T.Vector2(...p)), 44), red, 0, 0, 0, santa); coat.scale.z = .88;
-  fluff([...ring(.98, .87, .16, 110, .04), ...ring(.98, .87, .27, 100, .04)], .085, fur, santa);
-  fluff(Array.from({ length: 90 }, (_, i) => { const y = .3 + i / 90 * 1.5, r = y < .95 ? 1.1 : 1.1 - (y - .95) * .36; return new T.Vector3(R(-.08, .08), y, r * .88 + R(-.02, .04)); }), .07, fur, santa);
-  const belt = mesh(new T.CylinderGeometry(1.1, 1.12, .24, 44, 1, true), new T.MeshPhysicalMaterial({ color: 0x17100c, roughness: .35, clearcoat: .6, side: T.DoubleSide }), 0, .9, 0, santa); belt.scale.z = .9;
-  for (const [w, h, x, y] of [[.5, .07, 0, .17], [.5, .07, 0, -.17], [.07, .4, -.22, 0], [.07, .4, .22, 0]]) box(w, h, .07, gold, x, .9 + y, 1.06, santa);
-  const boot = new T.MeshPhysicalMaterial({ color: 0x120d0b, roughness: .3, clearcoat: .7 }); for (const x of [-.45, .45]) { const b = ball(.34, boot, x, .2, .75, santa); b.scale.set(.95, .68, 1.45); }
+  const coat = mesh(new T.LatheGeometry([[.02, .55], [.9, .55], [1.06, .72], [1.1, .95], [1.0, 1.4], [.78, 1.85], [.5, 2.15], [.02, 2.25]].map(p => new T.Vector2(...p)), 44), red, 0, 0, 0, santa); coat.scale.z = .88;
+  // legs, bent over the edge of the seat
+  const clothes = [coat]; for (const k of [-1, 1]) { const th = mesh(new T.CapsuleGeometry(.3, .6, 8, 20), red, k * .44, .8, .78, santa); th.rotation.x = Math.PI / 2 - .08; const shin = mesh(new T.CapsuleGeometry(.23, .34, 8, 18), red, k * .47, .56, 1.16, santa); clothes.push(th, shin); fluff([...ring(.25, .25, .4, 40, .02), ...ring(.25, .25, .46, 40, .02)].map(p => new T.Vector3(p.x + k * .47, p.y, p.z + 1.16)), .06, fur, santa); }
+  fluff(Array.from({ length: 90 }, (_, i) => { const y = 1.4 + i / 90 * .45, r = y < .95 ? 1.1 : 1.1 - (y - .95) * .36; return new T.Vector3(R(-.08, .08), y, r * .88 + R(-.02, .04)); }), .07, fur, santa);
+  const belt = mesh(new T.CylinderGeometry(1.1, 1.12, .2, 44, 1, true), new T.MeshPhysicalMaterial({ color: 0x17100c, roughness: .35, clearcoat: .6, side: T.DoubleSide }), 0, 1.2, 0, santa); belt.scale.set(.965, 1, .88);
+  for (const [w, h, x, y] of [[.5, .07, 0, .17], [.5, .07, 0, -.17], [.07, .4, -.22, 0], [.07, .4, .22, 0]]) box(w * .86, h * .86, .07, gold, x * .86, 1.2 + y * .86, .97, santa);
+  const boot = new T.MeshPhysicalMaterial({ color: 0x120d0b, roughness: .3, clearcoat: .7 }); for (const x of [-.45, .45]) { const b = ball(.34, boot, x * 1.05, .2, 1.3, santa); b.scale.set(.95, .68, 1.45); }
 
   const head = new T.Group(); head.position.set(0, 2.55, .12); santa.add(head);
   const face = ball(.56, skin, 0, 0, 0, head); face.scale.set(1, 1.04, .94);
@@ -116,32 +121,37 @@ export function createWorld(canvas, { onTap, level }) {
     const look = new T.Group(); e.add(look); const iris = mesh(new T.CircleGeometry(.054, 28), mat(0x3f7fb5, .3), 0, 0, .096, look); const pupil = mesh(new T.CircleGeometry(.028, 22), new T.MeshBasicMaterial({ color: 0x050505 }), 0, 0, .1, look); const glint = mesh(new T.CircleGeometry(.012, 12), new T.MeshBasicMaterial({ color: 0xffffff }), .018, .02, .103, look); [iris, pupil, glint].forEach(o => o.castShadow = false); eyes.push(look);
     const lid = mesh(new T.SphereGeometry(.108, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), skin, 0, 0, 0, e); lid.rotation.x = -.55; lid.castShadow = false; lids.push(lid);
     const brow = Array.from({ length: 22 }, (_, i) => new T.Vector3(x + (i / 21 - .5) * .26, .275 + Math.sin(i / 21 * Math.PI) * .075 + R(-.01, .01), .525 - Math.abs(x + (i / 21 - .5) * .26) * .28)); fluff(brow, .036, fur, head); }
-  const wire = mat(C.gold, .2, { metalness: 1 }); for (const x of [-.2, .2]) { const g = mesh(new T.TorusGeometry(.135, .011, 8, 36), wire, x, .07, .58, head); g.scale.y = .8; } mesh(new T.TorusGeometry(.065, .01, 6, 16, Math.PI), wire, 0, .075, .6, head);
+  const specs = []; const wire = mat(C.gold, .2, { metalness: 1 }); for (const x of [-.2, .2]) { const g = mesh(new T.TorusGeometry(.135, .011, 8, 36), wire, x, .07, .58, head); g.scale.y = .8; specs.push(g); } specs.push(mesh(new T.TorusGeometry(.065, .01, 6, 16, Math.PI), wire, 0, .075, .6, head));
   // beard: rows of curls hanging from cheek to cheek
   const beard = new T.Group(); head.add(beard); const curls = [];
   for (let r = 0; r < 11; r++) { const v = r / 10, w = .56 * Math.cos(v * 1.28) + .03, n = Math.round(34 - v * 20); for (let i = 0; i < n; i++) { const a = (i / (n - 1) - .5) * 2.75 * (1 - v * .12); if (r < 3 && Math.abs(a) < .62) continue; curls.push(new T.Vector3(Math.sin(a) * w + R(-.02, .02), -.14 - v * .86 + R(-.03, .03), Math.cos(a) * (.5 - v * .04) + .05 + v * .08 + R(-.02, .03))); } }
-  fluff(curls, .083, fur, beard); const core = ball(.46, fur, 0, -.5, .1, beard); core.scale.set(.95, .95, .78);
+  const coreM = fur.clone(), whiskers = [fluff(curls, .083, fur, beard)]; const core = ball(.46, coreM, 0, -.5, .1, beard); core.scale.set(.95, .95, .78);
   const mouth = new T.Group(); mouth.position.set(0, -.285, .545); head.add(mouth);
   const smile = mesh(new T.TorusGeometry(.13, .02, 8, 24, Math.PI * .8), mat(0x9c3a36, .5), 0, .1, .03, mouth); smile.rotation.z = Math.PI * 1.1; const lips = ball(.125, mat(0xb04a44, .5), 0, 0, 0, mouth); lips.scale.set(1.05, .42, .35); const hole = ball(.105, new T.MeshBasicMaterial({ color: 0x2a0808 }), 0, 0, .022, mouth); hole.scale.set(1, .2, .3); const tongue = ball(.06, mat(0xd0655f, .4), 0, -.015, .045, mouth); tongue.scale.set(1, .1, .25);
   const tache = new T.Group(); tache.position.set(0, -.16, .56); head.add(tache);
-  for (const s of [-1, 1]) fluff(Array.from({ length: 46 }, (_, i) => { const u = i / 45; return new T.Vector3(s * (.03 + u * .36), -.005 - Math.sin(u * 2.6) * .06 + u * .03 + R(-.03, .03) * (1 - u * .6), .03 - u * u * .2 + R(-.02, .02)); }), .052, fur, tache);
+  for (const s of [-1, 1]) whiskers.push(fluff(Array.from({ length: 46 }, (_, i) => { const u = i / 45; return new T.Vector3(s * (.03 + u * .36), -.005 - Math.sin(u * 2.6) * .06 + u * .03 + R(-.03, .03) * (1 - u * .6), .03 - u * u * .2 + R(-.02, .02)); }), .052, fur, tache));
   // hat that flops to one side
   const hat = new T.Group(); hat.position.y = .43; hat.rotation.x = -.24; head.add(hat);
   const hg = new T.CylinderGeometry(.05, .58, 1.25, 36, 14, true); hg.translate(0, .62, 0); const hp = hg.attributes.position; for (let i = 0; i < hp.count; i++) { const y = hp.getY(i) / 1.25, k = y * y; hp.setX(i, hp.getX(i) + k * .72); hp.setY(i, hp.getY(i) - k * k * .68); } hg.computeVertexNormals(); const hc = mesh(hg, velvet(C.coat), 0, 0, 0, hat); hc.material.side = T.DoubleSide;
   fluff([...ring(.57, .54, .02, 80, .03), ...ring(.58, .55, .11, 80, .03)], .085, fur, hat);
   const pom = new T.Group(); pom.position.set(.76, .5, 0); hat.add(pom); fluff(Array.from({ length: 70 }, () => new T.Vector3().randomDirection().multiplyScalar(.1)), .07, fur, pom);
-  const arms = []; for (const s of [-1, 1]) { const a = new T.Group(); a.position.set(s * .78, 1.82, .1); santa.add(a); const up = mesh(new T.CapsuleGeometry(.25, .72, 6, 18), red, 0, -.42, 0, a); up.castShadow = true;
-    fluff([...ring(.25, .25, -.88, 40, .02), ...ring(.25, .25, -.96, 40, .02)], .065, fur, a); const m = ball(.23, velvet(0x1c4a34), 0, -1.12, 0, a); m.scale.set(.9, 1.1, .8); const th = ball(.1, velvet(0x1c4a34), -s * .18, -1.06, .06, a); th.scale.y = 1.4; a.rotation.set(-.55, 0, s * .28); arms.push(a); }
+  const arms = []; for (const s of [-1, 1]) { const a = new T.Group(); a.position.set(s * .78, 1.82, .1); santa.add(a); const up = mesh(new T.CapsuleGeometry(.25, .72, 6, 18), red, 0, -.42, 0, a); up.castShadow = true; clothes.push(up);
+    fluff([...ring(.25, .25, -.88, 40, .02), ...ring(.25, .25, -.96, 40, .02)], .065, fur, a); const m = ball(.23, velvet(0x1c4a34), 0, -1.12, 0, a); m.scale.set(.9, 1.1, .8); const th = ball(.1, velvet(0x1c4a34), -s * .18, -1.06, .06, a); th.scale.y = 1.4; a.rotation.set(-.55, 0, s * .4); arms.push(a); }
+  const mood = { left: 0, right: 0, tip: 0, chew: 0 };
   let wave = 0, jolly = 0, nod = 0, sq = 0, blinkAt = 2; const gaze = new T.Vector2(), aim = new T.Vector2();
   ticks.push((t, dt) => {
-    const l = level(); sq += (l - sq) * Math.min(1, dt * 22); wave = Math.max(0, wave - dt); jolly = Math.max(0, jolly - dt); nod = Math.max(0, nod - dt);
+    mood.chew = Math.max(0, mood.chew - dt); const l = Math.max(level(), mood.chew > 0 ? .22 + .2 * Math.sin(t * 15) : 0); sq += (l - sq) * Math.min(1, dt * 22); wave = Math.max(0, wave - dt); jolly = Math.max(0, jolly - dt); nod = Math.max(0, nod - dt);
     hole.scale.y = .2 + sq * .95; lips.scale.y = .42 + sq * .72; tongue.scale.y = .1 + sq * .35; mouth.position.y = -.285 - sq * .035; tache.position.y = -.16 + sq * .014; beard.position.y = -sq * .045; beard.rotation.x = sq * .05;
     const laugh = jolly > 0 ? Math.sin(t * 17) * .02 : 0; coat.scale.y = 1 + Math.sin(t * 1.5) * .008 + laugh; head.position.y = 2.55 + Math.sin(t * 1.5) * .012 + laugh * 1.6;
-    gaze.lerp(aim, Math.min(1, dt * 5)); head.rotation.y = gaze.x * .38 + Math.sin(t * .6) * .035; head.rotation.x = -gaze.y * .16 + sq * -.05 + (nod > 0 ? Math.sin(t * 9) * .09 : 0); head.rotation.z = Math.sin(t * .8) * .025; eyes.forEach(e => e.rotation.set(-gaze.y * .25, gaze.x * .4, 0));
+    gaze.lerp(aim, Math.min(1, dt * 5)); head.rotation.y = gaze.x * .38 + Math.sin(t * .6) * .035; head.rotation.x = -gaze.y * .16 + sq * -.05 + (nod > 0 ? Math.sin(t * 9) * .09 : 0) - mood.tip * .16; head.rotation.z = Math.sin(t * .8) * .025; eyes.forEach(e => e.rotation.set(-gaze.y * .25, gaze.x * .4, 0));
     blinkAt -= dt; if (blinkAt < -.14) blinkAt = R(1.8, 5); const shut = blinkAt < 0 ? Math.sin(-blinkAt / .14 * Math.PI) : 0; lids.forEach(o => o.rotation.x = -.55 + shut * 1.35);
-    pom.rotation.z = Math.sin(t * 2) * .1 + laugh * 4; const w = Math.min(1, wave * 2); arms[1].rotation.z += ((w ? 2.45 + Math.sin(t * 9) * .25 : .28) - arms[1].rotation.z) * Math.min(1, dt * 7); arms[0].rotation.x += (-.55 - sq * .3 - arms[0].rotation.x) * Math.min(1, dt * 6);
+    pom.rotation.z = Math.sin(t * 2) * .1 + laugh * 4; const w = Math.min(1, wave * 2); const aimArm = (a, k, use, z, x) => { a.rotation.z += (T.MathUtils.lerp(z, -k * .5, use) - a.rotation.z) * Math.min(1, dt * 9); a.rotation.x += (T.MathUtils.lerp(x, -2.05, use) - a.rotation.x) * Math.min(1, dt * 9); }; aimArm(arms[1], 1, mood.right, w ? 2.45 + Math.sin(t * 9) * .25 : .4, -.55); aimArm(arms[0], -1, mood.left, -.4, -.55 - Math.min(.3, level()) * .9);
   });
   tap(santa, 'santa', () => { jolly = 1.7; wave = 1.7; });
+  // He keeps on whatever she dressed him in. Each time the app opens he is back in his red suit.
+  const { coatM, setCoat } = makeCoat(), hd = new T.Group(), neckwear = new T.Group(); hd.scale.setScalar(1.33); head.add(hd); neckwear.scale.setScalar(1.32); neckwear.position.set(0, -.52, .02); santa.add(neckwear); let worn = '', extras = null; const usual = specs;
+  function wear() { const now = JSON.stringify(outfit); if (now === worn) return false; const first = !worn, plain = now === JSON.stringify(PLAIN); worn = now; if (first && plain) return false; extras ??= wardrobe({ hd, S: neckwear, ticks }); setCoat(outfit.coat); clothes.forEach(o => o.material = outfit.coat ? coatM : red); paintHair(whiskers, outfit.beard); coreM.color.set([0xfffaf0, 0xff9ccb, 0x7cc4ff, 0x8be08b, 0xc79bff, 0xffc25a, 0xffe066][outfit.beard]);
+    for (const key of ['hat', 'eyes', 'neck']) extras[key].forEach((g, i) => g.visible = i === outfit[key]); extras.hat[0].visible = false; extras.eyes[1].visible = false; hat.visible = !outfit.hat; usual.forEach(o => o.visible = outfit.eyes === 1); return !plain; }
 
   // ---------- tree ----------
   const tree = new T.Group(); tree.position.set(3, 0, -1.1); scene.add(tree); mesh(new T.CylinderGeometry(.16, .22, .6, 12), mat(0x4a2b17, 1), 0, .3, 0, tree);
@@ -152,11 +162,9 @@ export function createWorld(canvas, { onTap, level }) {
   const LN = 80, lg = new T.InstancedMesh(new T.SphereGeometry(.042, 10, 8), new T.MeshBasicMaterial({ toneMapped: false }), LN), hues = [0xffc861, 0xff4d4d, 0x5fd0ff, 0x7dff9a]; for (let i = 0; i < LN; i++) { const u = i / LN, y = .65 + u * 3.2, a = u * 34, r = treeR(y) * .99; d.position.set(Math.cos(a) * r, y, Math.sin(a) * r); d.rotation.set(0, 0, 0); d.scale.setScalar(1); d.updateMatrix(); lg.setMatrixAt(i, d.matrix); lg.setColorAt(i, tint.set(hues[i % 4])); } tree.add(lg);
   const treeGlow = new T.PointLight(0xffd08a, 5, 5); treeGlow.position.set(2.4, 2.2, .6); scene.add(treeGlow); let tw = 0; ticks.push((t) => { if (t - tw < .12) return; tw = t; for (let i = 0; i < LN; i++) lg.setColorAt(i, tint.set(hues[i % 4]).multiplyScalar(.35 + .95 * Math.max(0, Math.sin(t * 2.2 + (i % 4) * 1.57)))); lg.instanceColor.needsUpdate = true; });
   const starShape = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? .13 : .31; starShape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } const star = mesh(new T.ExtrudeGeometry(starShape, { depth: .07, bevelSize: .02, bevelThickness: .03 }), new T.MeshStandardMaterial({ color: 0xffd36a, metalness: .7, roughness: .25, emissive: 0xffa928, emissiveIntensity: .7 }), 0, 4.35, 0, tree); ticks.push(t => star.rotation.y = Math.sin(t * .7) * .5);
-  const orbCols = [0xc21f35, 0xe3b04b, 0x2f7fc0, 0xd7dee8, 0x8f3fa8, 0x2f9c5c], orbs = []; let saved = []; try { saved = JSON.parse(localStorage.getItem('santa-tree') || '[]'); } catch { saved = []; }
-  function hang(x, y, z, c, pop) { const g = new T.Group(); g.position.set(x, y, z); tree.add(g); ball(.125, new T.MeshPhysicalMaterial({ color: orbCols[c], metalness: .75, roughness: .14, clearcoat: 1, envMapIntensity: 3 }), 0, 0, 0, g); mesh(new T.CylinderGeometry(.03, .035, .05, 10), gold, 0, .135, 0, g); g.userData = { pop: pop ? .001 : 1, sw: 0, ph: R(0, 6) }; tap(g, 'orb', () => { g.userData.sw = 1; }); orbs.push(g); if (orbs.length > 46) { const o = orbs.shift(); saved.shift(); tree.remove(o); tappable.splice(tappable.indexOf(o), 1); } }
-  for (const o of saved) if (Array.isArray(o) && o.length === 4 && o.every(Number.isFinite) && orbCols[o[3]]) hang(...o);
-  ticks.push((t, dt) => orbs.forEach(o => { const u = o.userData; u.pop = Math.min(1, u.pop + dt * 3.2); u.sw = Math.max(0, u.sw - dt * .7); o.scale.setScalar(u.pop < 1 ? Math.sin(u.pop * 2.2) * 1.2 : 1); o.rotation.z = Math.sin(t * 9 + u.ph) * u.sw * .5; }));
-  let nextCol = 0; tap(tree, 'tree', hit => { const p = tree.worldToLocal(hit.point.clone()); p.y = T.MathUtils.clamp(p.y, .6, 3.9); const r = treeR(p.y) * 1.04, a = Math.atan2(p.z, p.x); const o = [Math.cos(a) * r, p.y, Math.sin(a) * r, nextCol++ % orbCols.length].map(n => +n.toFixed(3)); saved.push(o); hang(...o, true); localStorage.setItem('santa-tree', JSON.stringify(saved)); });
+  // It wears whatever she put on her own Christmas tree. Tapping it hangs one more.
+  const mine = roomTree({ tree, radius: treeR, ticks, plain: (lights, top) => { lg.visible = lights; star.visible = top; } });
+  tap(tree, 'tree', hit => { const p = tree.worldToLocal(hit.point.clone()); mine.add(Math.atan2(p.z, p.x), p.y); });
 
   // ---------- presents ----------
   [[2.2, .38, .5, 0xc21f35, 0xf4dfae, .2], [3.0, .5, .58, 0x1d5a3a, 0xd23b47, -.2], [3.8, .38, .48, 0x2c5f94, 0xf1f1f1, .35]].forEach(([x, z, s, a, b, ry], i) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); const pa = mat(a, .42), rib = new T.MeshPhysicalMaterial({ color: b, roughness: .3, sheen: 1 });
@@ -174,12 +182,6 @@ export function createWorld(canvas, { onTap, level }) {
   const { g: deer, head: dh, nose, light: nl } = makeDeer(); deer.position.set(-4.7, 0, -.5); deer.rotation.y = .75; scene.add(deer);
   let glow = 0; ticks.push((t, dt) => { glow = Math.max(0, glow - dt * .6); const g = .6 + Math.sin(t * 2) * .2 + glow * 1.6; nose.material.emissiveIntensity = g; nl.intensity = g * 1.1; dh.rotation.x = Math.sin(t * .9) * .06 + (glow > 0 ? Math.sin(t * 10) * .12 : 0); dh.rotation.y = Math.sin(t * .5) * .2; }); tap(deer, 'reindeer', () => { glow = 1; });
 
-  // ---------- cookies and milk ----------
-  const tbl = new T.Group(); tbl.position.set(.98, 0, 2.05); tbl.scale.setScalar(.62); scene.add(tbl); mesh(new T.CylinderGeometry(.55, .5, .1, 36), mat(C.wood, .5), 0, .72, 0, tbl); mesh(new T.CylinderGeometry(.09, .16, .7, 14), mat(C.wood, .6), 0, .36, 0, tbl); mesh(new T.CylinderGeometry(.33, .25, .045, 36), new T.MeshPhysicalMaterial({ color: 0xf8f6f0, roughness: .15, clearcoat: 1 }), -.1, .8, .05, tbl);
-  mesh(new T.CylinderGeometry(.11, .09, .32, 24), new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: .12, clearcoat: 1 }), .34, .93, -.1, tbl); const cookies = [[-.22, 0], [.02, .02], [-.1, .16], [-.1, .04]].map(([x, z], i) => { const c = new T.Group(); c.position.set(x, .85 + (i === 3 ? .05 : 0), z); tbl.add(c); mesh(new T.CylinderGeometry(.125, .13, .045, 22), mat(0xc58a4c, .95), 0, 0, 0, c); for (let k = 0; k < 6; k++) ball(.02, mat(0x2c140a, .5), R(-.08, .08), .026, R(-.08, .08), c); return c; });
-  let eaten = null, bite = 0; ticks.push((t, dt) => { if (!eaten) return; bite += dt * 1.1; const u = Math.min(1, bite); eaten.position.lerpVectors(eaten.userData.from, eaten.userData.to, u); eaten.position.y += Math.sin(u * Math.PI) * .5; eaten.scale.setScalar(1 - u * .75); if (u === 1) { eaten.visible = false; eaten = null; nod = 1.1; if (cookies.every(c => !c.visible)) setTimeout(() => cookies.forEach(c => { c.visible = true; c.scale.setScalar(1); c.position.copy(c.userData.home); }), 1800); } }); cookies.forEach(c => c.userData.home = c.position.clone());
-  tap(tbl, 'cookie', () => { if (eaten) return false; eaten = cookies.filter(c => c.visible).pop(); if (!eaten) return false; bite = 0; eaten.userData.from = eaten.position.clone(); eaten.userData.to = tbl.worldToLocal(mouth.getWorldPosition(new T.Vector3())); return true; });
-
   // ---------- garland, lights over the room ----------
   const gp = []; for (let i = 0; i <= 260; i++) { const u = i / 260, x = -8 + u * 16; gp.push(new T.Vector3(x, 5.15 - Math.abs(Math.sin(u * Math.PI * 6)) * .42 + R(-.05, .05), -2.4 + R(-.05, .06))); } fluff(gp, .12, mat(0x1d5a3a, 1), scene); for (let i = 6; i < 260; i += 11) { const b = new T.Mesh(new T.SphereGeometry(.06, 10, 8), new T.MeshBasicMaterial({ color: hues[(i / 11 | 0) % 4], toneMapped: false })); b.position.copy(gp[i]); b.position.z += .13; scene.add(b); }
 
@@ -188,35 +190,33 @@ export function createWorld(canvas, { onTap, level }) {
 
   // ---------- new toys ----------
   const fun = addFun({ scene, tap, ticks, hearth, onEvent: onTap });
+  const cozy = createCozy({ scene, hearth, tap, ticks, santa, mood, mouth, sparkle, onEvent: onTap });
 
-  // ---------- her own drawing, framed above the fireplace ----------
-  let art = null;
-  function hang(url) {
-    const pic = new Image(); pic.onload = () => {
-      if (!art) { const g = new T.Group(); g.position.set(0, 4.05, .2); g.rotation.z = -.03; hearth.add(g); box(1.16, 1.16, .07, gold, 0, 0, 0, g); box(1.02, 1.02, .02, mat(0xfff7e8, .9), 0, 0, .035, g); art = mesh(new T.PlaneGeometry(.92, .92), new T.MeshStandardMaterial({ roughness: .9 }), 0, 0, .05, g); art.castShadow = false; let hop = 0; ticks.push((t, dt) => { hop = Math.max(0, hop - dt); g.rotation.z = -.03 + Math.sin(t * 9) * hop * .12; }); tap(g, 'art', () => { hop = 1; }); }
-      art.material.map?.dispose(); art.material.map = canvasTex(448, 448, c => c.drawImage(pic, 0, 0, 448, 448)); art.material.needsUpdate = true;
-    }; pic.src = url;
-  }
+  // ---------- her drawings: one above the fireplace, one in the kitchen, one in the workshop ----------
+  const WALLS = { room: [0, 4.05, .2, .92], kitchen: [-1.5, 3.3, -2.45, .92], shop: [-.15, 3.68, -2.78, .88] }, urls = {}, hung = {};
+  function hang(where, url) { if (url) urls[where] = url; if (!urls[where] || !places[where]) return; (hung[where] ??= pictureFrame(where === 'room' ? { scene: hearth, tap, ticks } : places[where], ...WALLS[where]))(urls[where]); }
 
   // ---------- camera: swipe to look around ----------
   let pan = still ? 0 : -4.2, panTo = 0, intro = still ? 0 : 1, lim = 4, camZ = 9, vel = 0;
   function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h, false); cam.aspect = w / h; const tall = cam.aspect < .8; cam.fov = tall ? 44 : 36; camZ = tall ? 9.4 : 10.2; cam.updateProjectionMatrix(); const half = Math.tan(cam.fov * Math.PI / 360) * (camZ + 1) * cam.aspect; lim = Math.max(.4, 6.1 - half); cam.position.y = tall ? 2.25 : 2.7; }
   new ResizeObserver(size).observe(canvas); size();
+  const seenNow = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; }; // hidden things can't be tapped
   const ray = new T.Raycaster(), m2 = new T.Vector2(); let down = null;
-  const builders = { shop: createShop, kitchen: createKitchen, stable: createStable, pack: createPacking, ride: createRide, bigtree: createTree, snow: createSnow, match: createMatch, bells: createBells, slide: createSlide, dress: createDress }, places = { room: { scene, ticks, tappable, sparkle } }, seen = {}; let view = 'room', here = places.room;
+  const builders = { shop: createShop, kitchen: createKitchen, stable: createStable, pack: createPacking, ride: createRide, bigtree: createTree, snow: createSnow, match: createMatch, bells: createBells, slide: createSlide, dress: createDress, bake: createBake }, places = { room: { scene, ticks, tappable, sparkle, enter: () => { if (wear()) onTap('dressed_room'); else if (mine.refresh()) onTap('roomtree'); } } }, seen = {}, shelf = createShelf({ onEvent: onTap }); let view = 'room', here = places.room;
   const norm = e => { const b = canvas.getBoundingClientRect(); return m2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height * 2 - 1)); };
-  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, pan: panTo, moved: false }; vel = 0; here.steer?.(spot(e, -1.2).x); if (here.drags) { ray.setFromCamera(norm(e), cam); const h = ray.intersectObjects(here.drags.filter(o => o.visible), true)[0]; let o = h?.object; while (o && !o.userData.drag) o = o.parent; if (o && o.userData.drag.start()) down.held = o.userData.drag; } canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { const n = norm(e); aim.set(T.MathUtils.clamp(n.x - pan * -.12, -1, 1), T.MathUtils.clamp(n.y - .15, -1, 1)); here.steer?.(spot(e, -1.2).x); if (!down) return; const dx = e.clientX - down.x; if (Math.hypot(dx, e.clientY - down.y) > 9) down.moved = true; if (down.held) { if (down.moved) down.held.move(spot(e, down.held.z + .15)); return; } if (down.moved && !here.still) { intro = 0; panTo = T.MathUtils.clamp(down.pan - dx * .011, -lim, lim); } });
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, pan: panTo, moved: false }; vel = 0; ray.setFromCamera(norm(e), cam); down.elf = shelf.hit(ray); here.steer?.(spot(e, -1.2).x); if (here.paint && !down.elf) { ray.setFromCamera(norm(e), cam); here.paint(ray, true); } if (here.drags && !down.elf) { ray.setFromCamera(norm(e), cam); const h = ray.intersectObjects(here.drags.filter(o => o.visible), true)[0]; let o = h?.object; while (o && !o.userData.drag) o = o.parent; if (o && o.userData.drag.start()) down.held = o.userData.drag; } canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { const n = norm(e); aim.set(T.MathUtils.clamp(n.x - pan * -.12, -1, 1), T.MathUtils.clamp(n.y - .15, -1, 1)); here.steer?.(spot(e, -1.2).x); if (!down) return; if (here.paint) { ray.setFromCamera(norm(e), cam); here.paint(ray, false); return; } const dx = e.clientX - down.x; if (Math.hypot(dx, e.clientY - down.y) > 9) down.moved = true; if (down.held) { if (down.moved) down.held.move(spot(e, down.held.z + .15)); return; } if (down.moved && !here.still) { intro = 0; panTo = T.MathUtils.clamp(down.pan - dx * .011, -lim, lim); } });
   canvas.addEventListener('pointercancel', () => { down?.held?.drop(new T.Vector3(0, -9, 0)); down = null; });
   const spot = (e, z) => { ray.setFromCamera(norm(e), cam); return ray.ray.at((z - ray.ray.origin.z) / ray.ray.direction.z, new T.Vector3()); };
-  canvas.addEventListener('pointerup', e => { const d0 = down; down = null; if (!d0) return; if (d0.held) { d0.moved ? d0.held.drop(spot(e, d0.held.z + .15), ray) : d0.held.tap(); return; } if (here.anywhere) { ray.setFromCamera(norm(e), cam); here.anywhere(ray.ray); return; } if (d0.moved) return; ray.setFromCamera(norm(e), cam); const hit = ray.intersectObjects(here.tappable, true)[0]; if (!hit) return; let o = hit.object; while (o && !o.userData.tap) o = o.parent; if (!o) return; const res = o.userData.tap.fn(hit); if (res !== false) { if (o.userData.tap.name !== 'orb' && o.userData.tap.name !== 'tree' && o.userData.tap.name !== 'bough') here.sparkle(hit.point.x, hit.point.y, hit.point.z + .2); onTap(o.userData.tap.name); } });
+  canvas.addEventListener('pointerup', e => { const d0 = down; down = null; if (!d0) return; if (d0.elf && !d0.moved) return shelf.tap(); if (here.paint) return; if (d0.held) { d0.moved ? d0.held.drop(spot(e, d0.held.z + .15), ray) : d0.held.tap(); return; } if (here.anywhere) { ray.setFromCamera(norm(e), cam); here.anywhere(ray.ray); return; } if (d0.moved) return; ray.setFromCamera(norm(e), cam); const hit = ray.intersectObjects(here.tappable, true).find(h => seenNow(h.object)); if (!hit) return; let o = hit.object; while (o && !o.userData.tap) o = o.parent; if (!o) return; for (let q = hit.object; q; q = q.parent) if (q.userData.elf) chatter.who = q; const res = o.userData.tap.fn(hit); if (res !== false) { if (o.userData.tap.name !== 'orb' && o.userData.tap.name !== 'tree' && o.userData.tap.name !== 'bough') here.sparkle(hit.point.x, hit.point.y, hit.point.z + .2); onTap(o.userData.tap.name); } });
 
   const timer = new T.Timer(); let slow = 0, frames = 0;
-  renderer.setAnimationLoop(now => { timer.update(now); const raw = timer.getDelta(), dt = Math.min(.05, raw), t = timer.getElapsed(); pan += (panTo - pan) * (1 - Math.exp(-Math.min(raw, .3) * (intro ? 1.5 : 7))); pan = T.MathUtils.clamp(pan, -Math.max(lim, 4.2), Math.max(lim, 4.2)); cam.position.x = pan; cam.position.z = camZ; cam.lookAt(pan * .97, cam.aspect < .8 ? 2.2 : 2.15, 0); for (const f of here.ticks) f(t, dt); renderer.render(here.scene, cam);
+  renderer.setAnimationLoop(now => { timer.update(now); const raw = timer.getDelta(), dt = Math.min(.05, raw), t = timer.getElapsed(); pan += (panTo - pan) * (1 - Math.exp(-Math.min(raw, .3) * (intro ? 1.5 : 7))); pan = T.MathUtils.clamp(pan, -Math.max(lim, 4.2), Math.max(lim, 4.2)); cam.position.x = pan; cam.position.z = camZ; cam.lookAt(pan * .97, cam.aspect < .8 ? 2.2 : 2.15, 0); for (const f of here.ticks) f(t, dt); shelf.tick(t, dt); renderer.render(here.scene, cam);
     // slower phones: drop sharpness before dropping smoothness
     if (++frames > 60 && frames < 400) { slow += timer.getDelta() > .034 ? 1 : 0; if (frames === 399 && slow > 170) { renderer.setPixelRatio(1); renderer.setSize(canvas.clientWidth, canvas.clientHeight, false); } } });
 
   // Going between the rooms. Each is built on the first visit and remembers where she was looking.
-  function go(to) { if (to === view) return; places[to] ??= builders[to]({ environment: scene.environment, onEvent: onTap }); seen[view] = panTo; view = to; here = places[to]; intro = 0; vel = 0; pan = panTo = T.MathUtils.clamp(seen[to] || 0, -lim, lim); }
-  return { go, hang, get view() { return view; }, stats: () => renderer.info.render, lookAt: x => { intro = 0; panTo = T.MathUtils.clamp(x, -lim, lim); }, flySleigh: () => { fly = 0; }, jolly: () => { jolly = 1.7; }, wave: () => { wave = 1.8; }, facePlayer: () => aim.set(0, 0) };
+  function go(to) { if (to === view) return; here.leave?.(); const fresh = !places[to]; places[to] ??= builders[to]({ environment: scene.environment, onEvent: onTap, level }); if (fresh) hang(to); seen[view] = panTo; view = to; chatter.who = null; here = places[to]; here.enter?.(); shelf.visit(here, to); intro = 0; vel = 0; pan = panTo = T.MathUtils.clamp(seen[to] || 0, -lim, lim); }
+  shelf.visit(here, view);
+  return { go, hang, shelf, cozy, get here() { return here; }, undress: () => { Object.assign(outfit, PLAIN); wear(); }, get view() { return view; }, stats: () => renderer.info.render, lookAt: x => { if (here.still) return; intro = 0; panTo = T.MathUtils.clamp(x, -lim, lim); }, flySleigh: () => { fly = 0; }, jolly: () => { jolly = 1.7; }, wave: () => { wave = 1.8; }, facePlayer: () => aim.set(0, 0) };
 }

@@ -14,6 +14,16 @@ if (Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyCont
   Write-Host "Santa is already running. Close the other Santa window first."; exit 1
 }
 $tunnel = $null
+# A second Ollama for photos only, on the graphics chip. Santa still works without it, just slower with pictures.
+$eyes = $null
+$ollama = (Get-Command ollama -ErrorAction SilentlyContinue).Source
+if ($ollama -and -not (Get-NetTCPConnection -LocalPort 11435 -State Listen -ErrorAction SilentlyContinue)) {
+  New-Item -ItemType Directory -Force data | Out-Null
+  $old = $env:OLLAMA_HOST, $env:OLLAMA_VULKAN, $env:OLLAMA_IGPU_ENABLE
+  $env:OLLAMA_HOST = '127.0.0.1:11435'; $env:OLLAMA_VULKAN = '1'; $env:OLLAMA_IGPU_ENABLE = '1'
+  $eyes = Start-Process $ollama -ArgumentList 'serve' -RedirectStandardError "$PSScriptRoot\data\eyes.log" -WindowStyle Hidden -PassThru
+  $env:OLLAMA_HOST, $env:OLLAMA_VULKAN, $env:OLLAMA_IGPU_ENABLE = $old
+}
 $server = Start-Process $python -ArgumentList '-m','uvicorn','server:app','--host','127.0.0.1','--port','8765','--no-access-log' -NoNewWindow -PassThru
 try {
   Write-Host "Waking Santa up (about 30 seconds)..."
@@ -41,6 +51,7 @@ try {
   while (-not $server.HasExited) { Start-Sleep 2 }
 }
 finally {
+  if ($eyes -and -not $eyes.HasExited) { taskkill /PID $eyes.Id /T /F 2>$null | Out-Null }
   if ($tunnel) { $null = Set-SantaLink 'offline'; Stop-Process -Id $tunnel.Id -ErrorAction SilentlyContinue }
   if (-not $server.HasExited) { Stop-Process -Id $server.Id -ErrorAction SilentlyContinue }
 }

@@ -3,6 +3,8 @@
 Each key has many versions, and each version is a list of sentences. Her phone picks one she
 hasn't heard yet. Add as many as you like; {name} becomes her name.
 """
+from friends import LINES as FRIENDS
+
 from santa_answers import FILLERS
 
 HO = "Ho ho ho!"
@@ -195,8 +197,8 @@ LINES = {
         ["We need one for every boy and girl."], ["Button does the counting. He never misses one."],
     ],
     "sleeper": [
-        ["Wake up, Pickle! There is work to do!"], ["Pickle is sleeping on the job again!"], ["He must be dreaming about gingerbread."],
-        ["Shh, he is sleeping. No, wait, wake him up!"], ["That elf can sleep anywhere!"],
+        ["Wake up, Snowdrop! There is work to do!"], ["Snowdrop is sleeping on the job again!"], ["She must be dreaming about gingerbread."],
+        ["Shh, she is sleeping. No, wait, wake her up!"], ["Snowdrop can sleep anywhere, even on a pile of presents!"],
     ],
     # ---------- the kitchen ----------
     "kitchen": [
@@ -287,21 +289,86 @@ LINES = {
     ],
     # ---------- her drawings ----------
     "draw": [
-        ["Will you draw a picture for me?", "I will hang it above my fireplace!"],
+        ["Will you draw a picture for me?", "You can choose where we hang it!"],
         ["Here is some paper and paint! What will you make?"],
         ["I love pictures made by my friends.", "Color it any way you like!"],
         ["The elves sharpened all the crayons for you!", "Show me when you are done."],
     ],
+    # She shows him a drawing: the page, then the color she used most, then where it hangs.
+    "page_tree": [["Oh, what a beautiful Christmas tree!"], ["A Christmas tree! I can almost smell it."]],
+    "page_snowman": [["A snowman! Look at his tall hat."], ["What a jolly snowman! I want to shake his hand."]],
+    "page_stocking": [["A Christmas stocking! I know just what to do with those."], ["What a cozy stocking! It looks so warm."]],
+    "page_present": [["A present with a great big bow! How exciting."], ["Ooh, a present! I wonder what is inside."]],
+    "page_reindeer": [["A reindeer! Rudolph will be so proud."], ["Look at those antlers! What a fine reindeer."]],
+    "page_gingerbread": [["A gingerbread man! He looks good enough to eat."], ["Oh, a gingerbread man! Don't let him run away."]],
+    "page_penguin": [["A penguin! He looks ready to slide."], ["What a sweet little penguin! Does he have a name?"]],
+    "page_bell": [["A Christmas bell! I can almost hear it ring."], ["Ding dong! What a lovely bell."]],
+    "page_blank": [["You drew this all by yourself? It is marvelous!", "Hold the red button, and tell me all about it."],
+                   ["Oh, this is something special!", "Hold the red button, and tell me what you drew."],
+                   ["I have never seen a picture like this one!", "Press the red button, and tell me the story."]],
+    "color_red": [["And red is just the color of my coat!"], ["I love all that bright, cheerful red."]],
+    "color_orange": [["That orange is as warm as my fire."], ["What a bright and sunny orange!"]],
+    "color_yellow": [["That yellow shines like a Christmas star!"], ["What a happy yellow! It makes me smile."]],
+    "color_green": [["That green looks just like Christmas!"], ["What a lovely green! The elves will love it."]],
+    "color_blue": [["That blue looks like the sky above the North Pole."], ["What a beautiful blue! So calm and snowy."]],
+    "color_purple": [["Purple! That is Pickle's favorite color."], ["What a magical purple!"]],
+    "color_pink": [["Pink! Just like my rosy cheeks."], ["What a pretty pink! Mrs. Claus will love it."]],
+    "color_brown": [["That brown looks like warm hot cocoa."], ["What a cozy brown! Just like my reindeer."]],
+    "color_black": [["That black is as shiny as my boots."], ["So bold! You can see it from far away."]],
+    "color_white": [["White, like fresh snow! How clever."], ["So snowy! I love it."]],
+    "color_many": [["Look at all those colors! It is like a rainbow."], ["So many colors! You used them all so nicely."], ["Every color is so cheerful! I can't pick a favorite."]],
     "hung": [
         ["There! It looks perfect above my fireplace.", "And here is a gold star for you!"],
-        ["I hung it up where everyone can see it!", "You earned a gold star."],
-        ["What a wonderful artist you are!", "A gold star, just for you!"],
+        ["I hung it by the fire, where I can see it every day!", "You earned a gold star."],
+    ],
+    "hung_kitchen": [
+        ["There! Now Mrs. Claus can see it while she bakes.", "And here is a gold star for you!"],
         ["Mrs. Claus says it is her favorite picture!", "That is worth a gold star."],
     ],
+    "hung_shop": [
+        ["There! Now all the elves can see it while they work.", "And here is a gold star for you!"],
+        ["The elves are gathered around to look at it!", "You earned a gold star."],
+    ],
     "art": [
-        ["I look at your picture every single day!"], ["That is the best picture in my whole house."],
+        ["I look at your picture every single day!"], ["That is the best picture in the whole North Pole."],
         ["All the elves stop to look at it."], ["Did you really make that? It is wonderful!"],
     ],
+    # ---------- photos ----------
+    "saw": [["Oh, how nice! Now I can see it."], ["There we go! What a lovely picture."], ["Ahh, now my glasses are clear."], ["Well, look at that!"]],
+    "saw_person": [["Oh my, look at you! So merry and bright!"], ["What a wonderful, festive smile!"], ["Well, look who it is! You look so full of Christmas cheer."]],
+    "saw_end": [["Thank you for showing me!"], ["That makes me so jolly."], ["I will remember that one."], ["I can't wait to tell Mrs. Claus about it."], ["How very festive!"]],
+    # ---------- Peppermint, the elf on the shelf who is never where he should be ----------
+    "shelfelf": [
+        ["There he is! Peppermint, how did you get there?"], ["Peppermint! You are supposed to be on the shelf!"], ["You found Peppermint! He moves when nobody is looking."],
+        ["Oh, that sneaky Peppermint! What is he up to now?"], ["Good eyes! I have been looking for him all day."], ["Peppermint, what will we do with you?"],
+        ["I only looked away for one second!"], ["He is up to his silly tricks again!"],
+    ],
+    "elf_fish": [["He is fishing for marshmallows!"], ["Peppermint, there are no fish in here!"]],
+    "elf_read": [["He is reading my secret Christmas book!"], ["Shh! Peppermint is on the best page."]],
+    "elf_cocoa": [["So that is where my cocoa went!"], ["Peppermint drank the cocoa, marshmallows and all!"]],
+    "elf_nap": [["Look at him, sleeping like a little baby elf."], ["All those tricks made Peppermint very sleepy."]],
+    "elf_hang": [["Hold on tight, Peppermint!"], ["He is just hanging around!"]],
+    "elf_upside": [["Peppermint, you are upside down!"], ["He says everything looks better upside down."]],
+    "elf_balloon": [["Come back down, Peppermint!"], ["Up, up and away! Who gave him that balloon?"]],
+    "elf_chute": [["Look out below! He has a parachute!"], ["Peppermint is jumping out of my sleigh again!"]],
+    "elf_handstand": [["What a show off! He can stand on his hands."], ["Peppermint is practicing for the elf circus."]],
+    "elf_music": [["Peppermint wrote you a silly song!"], ["He plays that little guitar all night long."]],
+    "elf_spy": [["He is spying on us! Wave to him!"], ["Peppermint is watching for reindeer."]],
+    "elf_gift": [["He was hiding in the present the whole time!"], ["Surprise! It is only Peppermint."]],
+    "elf_cookie": [["That cookie is bigger than he is!"], ["Put that cookie down, Peppermint!"]],
+    "elf_lights": [["Oh dear, he is all tangled up in the lights!"], ["Peppermint, you are not a Christmas tree!"]],
+    "elf_dance": [["Look at him go! What a dancer!"], ["Peppermint loves a dance party."]],
+    "elf_ride": [["Is he riding on a candy cane?"], ["Giddy up, Peppermint!"]],
+    # ---------- her tree in his room, and the special days ----------
+    "roomtree": [["Look! The elves carried your Christmas tree into my room!"], ["Your beautiful tree is right here beside me now."]],
+    "eve": [
+        [HO, "It is Christmas Eve! The sleigh is packed, and the reindeer are ready."],
+        ["It is the big night at last!", "Go to bed early, my dear, and dream of snowflakes."],
+    ],
+    "xmas": [[HO, "Merry Christmas! The big day is here at last!"], ["Merry Christmas, my dear!", "I hope your day is full of hugs and giggles."]],
+    "day_after": [["We did it! All the presents are delivered.", "Now my boots are off, and my feet are by the fire."], ["The reindeer are having a long, long nap.", "Christmas was wonderful this year!"]],
+    "story": [["Come and sit by the fire, and I will read you my favorite story."], ["It is story time! Get nice and cozy."], ["Snuggle up, my dear. This is a very old story about me!"]],
+    "story_end": [["And that is the end. Did you like my story?"], ["The end! I never get tired of that one."]],
     # ---------- the snowball fight ----------
     "snow": [
         ["Snowball fight! Tap the elves when they pop up!"], ["Watch out, the elves are hiding behind the snow!", "Can you get them with a snowball?"],
@@ -379,6 +446,61 @@ LINES = {
     ],
     **FILLERS,
 }
+
+
+# "A Visit from St. Nicholas" (1823), read by Santa himself. It is old enough to belong to everybody.
+STORY = [
+    "Twas the night before Christmas, when all through the house, not a creature was stirring, not even a mouse.",
+    "The stockings were hung by the chimney with care, in hopes that Saint Nicholas soon would be there.",
+    "The children were nestled all snug in their beds, while visions of sugar plums danced in their heads.",
+    "When out on the lawn there arose such a clatter, I sprang from my bed to see what was the matter.",
+    "Away to the window I flew like a flash, tore open the shutters, and threw up the sash.",
+    "When what to my wondering eyes did appear, but a miniature sleigh, and eight tiny reindeer.",
+    "With a little old driver, so lively and quick, I knew in a moment it must be Saint Nick.",
+    "More rapid than eagles his coursers they came, and he whistled, and shouted, and called them by name.",
+    "Now, Dasher! Now, Dancer! Now, Prancer and Vixen!",
+    "On, Comet! On, Cupid! On, Donner and Blitzen!",
+    "To the top of the porch, to the top of the wall! Now dash away, dash away, dash away all!",
+    "So up to the housetop the coursers they flew, with the sleigh full of toys, and Saint Nicholas too.",
+    "And then, in a twinkling, I heard on the roof, the prancing and pawing of each little hoof.",
+    "As I drew in my head, and was turning around, down the chimney Saint Nicholas came with a bound.",
+    "A bundle of toys he had flung on his back, and he looked like a peddler just opening his pack.",
+    "His eyes, how they twinkled! His dimples, how merry!",
+    "His cheeks were like roses, his nose like a cherry!",
+    "He had a broad face, and a little round belly, that shook when he laughed, like a bowl full of jelly.",
+    "He was chubby and plump, a right jolly old elf, and I laughed when I saw him, in spite of myself.",
+    "He spoke not a word, but went straight to his work, and filled all the stockings, then turned with a jerk.",
+    "And laying his finger aside of his nose, and giving a nod, up the chimney he rose.",
+    "He sprang to his sleigh, to his team gave a whistle, and away they all flew like the down of a thistle.",
+    "But I heard him exclaim, as he drove out of sight,",
+    "Happy Christmas to all, and to all a good night!",
+]
+LINES["tale"] = [STORY]
+
+# More from Santa: his big chair, his snacks, and the five days before Christmas.
+MORE = {
+    "santa": [["Ahh, my big chair! It is the comfiest chair in the world."], ["My feet are so warm by this fire."], ["Did you hear bells? I think Dancer is practicing."], ["You make this old Santa smile."], ["Somebody has been polishing my boots. I can see my nose in them!"],
+              ["I just checked my list. Guess whose name I saw?"], ["I was about to take a little nap. This is much better!"], ["Do you know what I like best about Christmas? You!"], ["My beard has cookie crumbs in it again."], ["Tell me something that made you laugh today."]],
+    "cookie": [["Mmm! Crunchy on the outside, soft in the middle."], ["Just one more. And then maybe one more after that."], ["Don't tell Mrs. Claus how many I had!"], ["That cookie went straight to my tummy."]],
+    "hercookie": [["You decorated this one? It is the most delicious cookie ever!"], ["Mmm! I can taste the sprinkles you picked."], ["This is too pretty to eat! But I will eat it anyway."], ["Mrs. Claus told me you made these. Thank you, my dear!"], ["What a wonderful baker you are! May I have another?"]],
+    "cocoa": [["Ahh! Hot cocoa warms me right down to my boots."], ["Mmm, extra marshmallows! Just how I like it."], ["Do I have a chocolate mustache now?"], ["Nothing is better than cocoa by the fire."], ["One more sip! It is so nice and chocolatey."]],
+    "cocoa_gone": [["All gone! Mrs. Claus can make some more in the kitchen."], ["My cup is empty! Tap the kettle in the kitchen, please."]],
+    "milk": [["Cold milk and warm cookies. What could be better?"], ["Glug, glug, glug! That was good milk."], ["Now I have a milk mustache on top of my mustache!"]],
+    "dressed_room": [["I kept my new clothes on! Do you like them?"], ["Mrs. Claus laughed so hard when she saw me like this!"], ["I feel so fancy in this outfit you picked!"]],
+    "count_soon": [["Tomorrow we start opening the doors to Christmas! Come back and see."], ["The first little door opens tomorrow. I can hardly wait!"]],
+    "count_wait": [["Not yet, my dear! That door is for another day."], ["No peeking! That one opens later."], ["One sleep at a time! Good things are worth waiting for."]],
+    "count_5": [["Five more sleeps until Christmas!", "Let's begin with the tree. Will you decorate it for me?"]],
+    "count_4": [["Four more sleeps until Christmas!", "Mrs. Claus needs a helper. Will you frost some cookies for me?"]],
+    "count_3": [["Three more sleeps until Christmas!", "The reindeer need to grow strong. Will you feed them today?"]],
+    "count_2": [["Only two more sleeps until Christmas!", "The elves are packing the last presents. Will you help them?"]],
+    "count_1": [["It is Christmas Eve! Only one more sleep!", "Let me read you my favorite story before the big ride."]],
+    "count_0": [["Merry Christmas! The big day is here at last!", "There is a surprise for you, right here in my room."]],
+    "count_done": [["You did it! Look, a new candle is shining over my fireplace."], ["Thank you, my dear! I just lit a candle for you, by the fire."], ["Wonderful! One more candle is glowing, just because of you."]],
+    "bigbox": [["Open it, open it! It is from all of us at the North Pole."], ["A golden sleigh bell, right off my own sleigh!", "Ring it whenever you want to think of me."]],
+}
+for _k, _v in MORE.items():
+    LINES.setdefault(_k, []).extend(_v)
+LINES.update(FRIENDS)
 
 
 def lines_for(name: str) -> dict:

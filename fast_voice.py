@@ -1,7 +1,7 @@
 """Makes Chatterbox Turbo quicker on a normal PC processor.
 
 1. The voice model runs in 8-bit numbers instead of 32-bit.
-2. Santa's voice sample is read once and remembered, not re-read for every sentence.
+2. Each voice sample is read once and remembered, not re-read for every sentence.
 3. The sound painter uses a shorter piece of the sample.
 """
 import copy
@@ -38,21 +38,25 @@ def _pick(logits, seen, temperature, top_k, top_p, penalty):
 
 class FastVoice:
     def __init__(self, tts, int8=True, ref_seconds=6):
-        self.tts, self.sr, self.prefix, self.prefix_for = tts, tts.sr, None, None
+        self.tts, self.sr, self.voices, self.prefix = tts, tts.sr, {}, {}
         tts.DEC_COND_LEN = int(ref_seconds * tts.sr)
         if int8:
             _quantize(tts.t3.tfmr)
 
+    def learn(self, who, sample):
+        """Read a voice sample once. After this, plan() and paint() can speak as that person."""
+        self.tts.prepare_conditionals(str(sample))
+        self.voices[who] = self.tts.conds
+
     @torch.inference_mode()
-    def _tokens(self, text, temperature, top_k=1000, top_p=.95, penalty=1.2, longest=420):
-        t3, cond = self.tts.t3, self.tts.conds.t3
+    def _tokens(self, text, temperature, who, top_k=1000, top_p=.95, penalty=1.2, longest=420):
+        t3, cond = self.tts.t3, self._voice(who).t3
         ids = self.tts.tokenizer(text, return_tensors="pt").input_ids
         start = torch.full((1, 1), t3.hp.start_speech_token, dtype=torch.long)
         embeds, n_cond = t3.prepare_input_embeds(t3_cond=cond, text_tokens=ids, speech_tokens=start, cfg_weight=0.0)
-        if self.prefix_for is not cond:
-            self.prefix = t3.tfmr(inputs_embeds=embeds[:, :n_cond], use_cache=True).past_key_values
-            self.prefix_for = cond
-        past = copy.deepcopy(self.prefix)
+        if who not in self.prefix:
+            self.prefix[who] = t3.tfmr(inputs_embeds=embeds[:, :n_cond], use_cache=True).past_key_values
+        past = copy.deepcopy(self.prefix[who])
         out = t3.tfmr(inputs_embeds=embeds[:, n_cond:], past_key_values=past, use_cache=True)
         said = start[0]
         # A short sentence that runs on and on has gone wrong, so the limit follows the text.
@@ -66,13 +70,16 @@ class FastVoice:
 
     # Two steps, so the next sentence can be planned while this one is being painted.
     # Planning gains nothing past 3 cores; painting uses all it can get.
-    def plan(self, text, temperature=.8):
+    def _voice(self, who):
+        return self.voices.get(who) or self.tts.conds
+
+    def plan(self, text, temperature=.8, who="santa"):
         from chatterbox.tts_turbo import S3GEN_SIL, punc_norm
         torch.set_num_threads(3)
-        toks = self._tokens(punc_norm(text), temperature)
+        toks = self._tokens(punc_norm(text), temperature, who)
         return torch.cat([toks[toks < 6561], torch.tensor([S3GEN_SIL] * 3)])
 
-    def paint(self, toks):
+    def paint(self, toks, who="santa"):
         torch.set_num_threads(6)
-        wav, _ = self.tts.s3gen.inference(speech_tokens=toks, ref_dict=self.tts.conds.gen, n_cfm_timesteps=2)
+        wav, _ = self.tts.s3gen.inference(speech_tokens=toks, ref_dict=self._voice(who).gen, n_cfm_timesteps=2)
         return self.tts.watermarker.apply_watermark(wav.squeeze(0).detach().cpu().numpy(), sample_rate=self.sr)

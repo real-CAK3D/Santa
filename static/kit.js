@@ -42,15 +42,26 @@ export const toys = [p => { const b = mat(0x9a6234, 1); ball(.17, b, 0, .16, 0, 
 
 // An elf whose arms turn at the shoulder, so it can wave, paint and hammer.
 const HATS = [[0x2f8a4e, 0xc21f35], [0xc21f35, 0x2f8a4e], [0xd9a441, 0x2c5f94], [0x2c5f94, 0xd9a441], [0x7a3f98, 0x2f8a4e]], SKINS = [0xf2c19c, 0xa86f4a, 0xe0a47c, 0x7a4a30, 0xf6d3b4];
+// Which elf is speaking. Nobody in particular means they all say it together.
+export const chatter = { who: null, level: () => 0 }; const talkM = new T.MeshBasicMaterial({ color: 0x3a0c0c });
 export function makeElf(i) {
   const e = new T.Group(), [c1, c2] = HATS[i % 5], v = velvet(c1), v2 = velvet(c2), sk = mat(SKINS[i % 5], .6), fur = mat(C.fur, 1, { emissive: 0x3a332c });
   mesh(new T.ConeGeometry(.36, .78, 28), v, 0, .62, 0, e); fluff(ring(.33, .33, .27, 34, .015), .05, fur, e);
   for (const k of [-.14, .14]) { mesh(new T.CylinderGeometry(.055, .055, .24, 10), mat(0xf6efe0, .9), k, .16, 0, e); const sh = ball(.1, v2, k, .06, .08, e); sh.scale.set(.85, .65, 1.6); ball(.035, gold, k, .12, .25, e); }
-  const hd = new T.Group(); hd.position.y = 1.16; e.add(hd); ball(.27, sk, 0, 0, 0, hd); const arms = [];
-  for (const k of [-1, 1]) { const ear = mesh(new T.ConeGeometry(.075, .3, 14), sk, k * .33, .03, -.02, hd); ear.rotation.z = -k * 1.25; ear.scale.z = .5; ball(.042, mat(0x1b0f0a, .1), k * .095, .035, .245, hd); ball(.012, new T.MeshBasicMaterial({ color: 0xffffff }), k * .095 + .012, .052, .283, hd); const ch = ball(.05, blush, k * .155, -.055, .2, hd); ch.scale.z = .5;
+  const hd = new T.Group(); hd.position.y = 1.16; e.add(hd); ball(.27, sk, 0, 0, 0, hd); const arms = [], open = []; let shut = null;
+  for (const k of [-1, 1]) { const ear = mesh(new T.ConeGeometry(.075, .3, 14), sk, k * .33, .03, -.02, hd); ear.rotation.z = -k * 1.25; ear.scale.z = .5; open.push(ball(.042, mat(0x1b0f0a, .1), k * .095, .035, .245, hd), ball(.012, new T.MeshBasicMaterial({ color: 0xffffff }), k * .095 + .012, .052, .283, hd)); const ch = ball(.05, blush, k * .155, -.055, .2, hd); ch.scale.z = .5;
     const arm = new T.Group(); arm.position.set(k * .14, .9, .08); arm.rotation.z = k * .75; e.add(arm); mesh(new T.CapsuleGeometry(.065, .24, 4, 12), v, 0, -.16, 0, arm); ball(.07, sk, 0, -.36, 0, arm); arms.push(arm); }
-  ball(.04, sk, 0, -.02, .275, hd); const sm = mesh(new T.TorusGeometry(.075, .012, 8, 18, Math.PI), mat(0x7a2420, .6), 0, -.075, .248, hd); sm.rotation.z = Math.PI; const ht = mesh(new T.ConeGeometry(.27, .62, 28), v2, 0, .42, -.03, hd); ht.rotation.z = i % 2 ? -.16 : .16; fluff(ring(.265, .265, .15, 34, .012), .045, fur, hd); ball(.06, gold, i % 2 ? .06 : -.06, .74, -.03, hd);
-  return { g: e, hd, arms };
+  ball(.04, sk, 0, -.02, .275, hd); const sm = mesh(new T.TorusGeometry(.075, .012, 8, 18, Math.PI), mat(0x7a2420, .6), 0, -.075, .248, hd); sm.rotation.z = Math.PI; const say = ball(.05, talkM, 0, -.115, .243, hd); say.castShadow = false; say.scale.set(1, .01, .3); say.onBeforeRender = () => { const l = chatter.who && chatter.who !== e ? 0 : chatter.level('elf'); say.scale.y = Math.max(.01, say.scale.y + (l * 1.1 - say.scale.y) * .5); }; e.userData.elf = true; const ht = mesh(new T.ConeGeometry(.27, .62, 28), v2, 0, .42, -.03, hd); ht.rotation.z = i % 2 ? -.16 : .16; fluff(ring(.265, .265, .15, 34, .012), .045, fur, hd); ball(.06, gold, i % 2 ? .06 : -.06, .74, -.03, hd);
+  // Closed eyes are two soft curves with lashes.
+  const sleep = on => { shut ??= [-1, 1].map(k => { const l = new T.Group(); l.position.set(k * .1, .045, .252); l.rotation.y = k * .35; hd.add(l); const m = mat(0x1b0f0a, .6), c = mesh(new T.TorusGeometry(.05, .011, 8, 18, Math.PI), m, 0, 0, 0, l); c.rotation.z = Math.PI; for (const a of [-.9, 0, .9]) { const s = mesh(new T.CylinderGeometry(.005, .007, .035, 6), m, Math.sin(a) * .062, -Math.cos(a) * .062, .004, l); s.rotation.z = a; } return l; }); open.forEach(o => o.visible = !on); shut.forEach(o => o.visible = on); };
+  return { g: e, hd, arms, sleep };
+}
+
+// A gold frame for one of her drawings. Call the result with a picture to change it.
+export function pictureFrame({ scene, tap, ticks }, x, y, z, size, tilt = -.03) {
+  const g = new T.Group(); g.position.set(x, y, z); g.visible = false; scene.add(g); box(size * 1.26, size * 1.26, .07, gold, 0, 0, 0, g); box(size * 1.11, size * 1.11, .02, mat(0xfff7e8, .9), 0, 0, .035, g);
+  const art = mesh(new T.PlaneGeometry(size, size), new T.MeshStandardMaterial({ roughness: .9 }), 0, 0, .05, g); art.castShadow = false; let hop = 0, map = null; ticks.push((t, dt) => { hop = Math.max(0, hop - dt); g.rotation.z = tilt + Math.sin(t * 9) * hop * .12; }); tap(g, 'art', () => { hop = 1; });
+  return url => { const pic = new Image(); pic.onload = () => { map?.dispose(); art.material.map = map = canvasTex(448, 448, c => c.drawImage(pic, 0, 0, 448, 448)); art.material.needsUpdate = true; g.visible = true; hop = 1; }; pic.src = url; };
 }
 
 export function makeDeer() {

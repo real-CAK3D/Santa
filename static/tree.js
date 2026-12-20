@@ -32,6 +32,30 @@ const load = () => { // Anything odd in the saved copy is simply left out.
   return { o: (Array.isArray(d.o) ? d.o : []).filter(o => Array.isArray(o) && o.length === 4 && o.every(Number.isFinite) && o[0] >= 0 && o[0] < 6 && o[2] >= BASE && o[2] <= TOP).slice(-MAX), s: n(d.s, 5), m: n(d.m, 3), t: n(d.t, 4) };
 };
 
+// Ornaments she hung on the old tree in Santa's room move over to her own tree, once.
+{ const old = localStorage.getItem('santa-tree'); if (old) { try { const d = load(), more = JSON.parse(old).filter(o => Array.isArray(o) && o.length === 4 && o.every(Number.isFinite)).map(([x, y, z, c]) => [0, +Math.atan2(z, x).toFixed(3), T.MathUtils.clamp(y, .75, 3.85), Math.abs(c | 0) % 6]); localStorage.setItem(KEY, JSON.stringify({ ...d, o: [...more, ...d.o].slice(-MAX) })); } catch { /* nothing to move */ } localStorage.removeItem('santa-tree'); } }
+
+const HUES = [0xffc861, 0xff4d4d, 0x5fb8ff, 0x7dff9a, 0xff8ad0];
+// The same tree, as it stands in Santa's room. refresh() copies whatever she did to it last.
+export function roomTree({ tree, radius: r, ticks, onEvent, plain }) {
+  const all = new T.Group(), d = new T.Object3D(), tint = new T.Color(), kinds = ornaments(), bulb = new T.SphereGeometry(.045, 8, 6); tree.add(all); let hung = [], strings = [], state = null, was = '', last = 0;
+  const put = ([kind, a, y, c], fresh) => { const g = new T.Group(), q = r(y) * 1.03 + .05; g.add(kinds[kind][Math.abs(c | 0) % kinds[kind].length].clone()); g.position.set(Math.cos(a) * q, y - .08, Math.sin(a) * q); g.rotation.y = Math.PI / 2 - a; const h = { g, pop: fresh ? 0 : 1, sw: fresh ? 1 : 0, ph: R(0, 6) }; g.userData.tap = { name: 'orb', fn: () => { h.sw = 1; } }; all.add(g); hung.push(h); };
+  function refresh() {
+    const now = localStorage.getItem(KEY) || ''; if (now === was) return false; const first = !state; was = now; state = load(); strings.forEach(s => s.dispose()); all.clear(); hung = []; state.o.filter(o => Math.sin(o[1]) > -.35).forEach(o => put(o));
+    strings = HUES.slice(0, state.s).map((c, k) => { const im = new T.InstancedMesh(bulb, new T.MeshBasicMaterial({ toneMapped: false }), 40); for (let i = 0; i < 40; i++) { const y = .75 + i / 40 * 3.2, a = i / 40 * tau * 4.2 + k * tau / 5, q = r(y) * 1.02; d.position.set(Math.cos(a) * q, y, Math.sin(a) * q); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, tint.set(c)); } im.frustumCulled = false; all.add(im); return im; });
+    if (state.t) { const top = toppers[state.t - 1](); top.position.y = TOP - .02; all.add(top); } plain(!state.s, !state.t); return !first && state.o.length > 0;
+  }
+  ticks.push((t, dt) => { hung.forEach(h => { h.pop = Math.min(1, h.pop + dt * 3.2); h.sw = Math.max(0, h.sw - dt * .7); h.g.scale.setScalar(h.pop < 1 ? Math.max(.01, Math.sin(h.pop * 2.2) * 1.2) : 1); h.g.rotation.z = Math.sin(t * 9 + h.ph) * h.sw * .5; });
+    if (t - last < .12) return; last = t; strings.forEach((s, k) => { for (let i = 0; i < 40; i++) { if (state.m === 2) tint.setHSL((i / 40 + k / 5 + t * .15) % 1, 1, .6); else tint.set(HUES[k]).multiplyScalar(state.m === 1 ? ((i - t * 9 | 0) % 4 === 0 ? 1.4 : .3) : .4 + .9 * Math.max(0, Math.sin(t * 2.4 + i * 1.9 + k))); s.setColorAt(i, tint); } s.instanceColor.needsUpdate = true; }); });
+  const add = (a, y) => { const o = [Math.random() * kinds.length | 0, +a.toFixed(3), +T.MathUtils.clamp(y, .75, 3.85).toFixed(3), Math.random() * 6 | 0]; state.o.push(o); if (state.o.length > MAX) state.o.shift(); localStorage.setItem(KEY, was = JSON.stringify(state)); put(o, true); };
+  refresh(); return { refresh, add };
+}
+
+const toppers = [g => mesh(solid(starShape(.42, .18), .09), new T.MeshStandardMaterial({ color: 0xffd36a, metalness: .7, roughness: .25, emissive: 0xffa928, emissiveIntensity: .8 }), 0, .32, 0, g),
+  g => { const white = mat(0xfffaf0, .7), wing = mat(0xffe9a8, .4, { emissive: 0x8a5a10, emissiveIntensity: .4, side: T.DoubleSide }); mesh(new T.ConeGeometry(.24, .5, 24), white, 0, .22, 0, g); ball(.12, mat(0xf0b890, .6), 0, .56, 0, g); ball(.125, mat(0x7a4a24, .9), 0, .6, -.03, g); for (const k of [-1, 1]) { const w = mesh(new T.CircleGeometry(.24, 20), wing, k * .25, .4, -.08, g); w.scale.set(.75, 1.15, 1); w.rotation.z = -k * .55; ball(.014, mat(0x150c08, .2), k * .04, .57, .115, g); } const h = mesh(new T.TorusGeometry(.12, .016, 8, 28), gold, 0, .76, 0, g); h.rotation.x = 1.35; },
+  g => { const r = velvet(0xc21f35); for (const k of [-1, 1]) { const l = mesh(new T.TorusGeometry(.2, .065, 12, 28), r, k * .22, .3, 0, g); l.scale.set(1.1, .8, 1); l.rotation.z = k * .3; const q = box(.1, .5, .03, r, k * .12, -.02, .08, g); q.rotation.z = k * .3; } ball(.1, r, 0, .28, .04, g); },
+  g => snowflake(g, .42, mat(0xe8f6ff, .2, { emissive: 0x6fb4e0, emissiveIntensity: .9 }))].map((f, i) => () => { const g = new T.Group(); f(g); if (i === 3) g.children.forEach(c => c.position.y += .38); return g; });
+
 export function createTree({ environment, onEvent }) {
   const P = place(0x16305a, environment), { scene, ticks, tap, sparkle } = P, state = load(), save = () => localStorage.setItem(KEY, JSON.stringify({ ...state, o: hung.map(h => h.data) }));
   P.still = true; // the whole tree fits, so a missed ornament never swings the view away
@@ -62,11 +86,7 @@ export function createTree({ environment, onEvent }) {
       if (state.m === 2) tint.setHSL((i / LN + k / 5 + t * .15) % 1, 1, .6); else tint.set(hues[k]).multiplyScalar(state.m === 0 ? .4 + .9 * Math.max(0, Math.sin(t * 2.4 + i * 1.9 + k)) : state.m === 1 ? ((i - t * 9 | 0) % 4 === 0 ? 1.4 : .3) : .85 + .3 * Math.sin(t * 1.3)); strings[k].setColorAt(i, tint); } strings[k].instanceColor.needsUpdate = true; } });
 
   // ---------- toppers ----------
-  const tops = [g => mesh(solid(starShape(.42, .18), .09), new T.MeshStandardMaterial({ color: 0xffd36a, metalness: .7, roughness: .25, emissive: 0xffa928, emissiveIntensity: .8 }), 0, .32, 0, g),
-    g => { const white = mat(0xfffaf0, .7), wing = mat(0xffe9a8, .4, { emissive: 0x8a5a10, emissiveIntensity: .4, side: T.DoubleSide }); mesh(new T.ConeGeometry(.24, .5, 24), white, 0, .22, 0, g); ball(.12, mat(0xf0b890, .6), 0, .56, 0, g); ball(.125, mat(0x7a4a24, .9), 0, .6, -.03, g); for (const k of [-1, 1]) { const w = mesh(new T.CircleGeometry(.24, 20), wing, k * .25, .4, -.08, g); w.scale.set(.75, 1.15, 1); w.rotation.z = -k * .55; ball(.014, mat(0x150c08, .2), k * .04, .57, .115, g); } const h = mesh(new T.TorusGeometry(.12, .016, 8, 28), gold, 0, .76, 0, g); h.rotation.x = 1.35; },
-    g => { const r = velvet(0xc21f35); for (const k of [-1, 1]) { const l = mesh(new T.TorusGeometry(.2, .065, 12, 28), r, k * .22, .3, 0, g); l.scale.set(1.1, .8, 1); l.rotation.z = k * .3; const q = box(.1, .5, .03, r, k * .12, -.02, .08, g); q.rotation.z = k * .3; } ball(.1, r, 0, .28, .04, g); },
-    g => snowflake(g, .42, mat(0xe8f6ff, .2, { emissive: 0x6fb4e0, emissiveIntensity: .9 }))].map((f, i) => () => { const g = new T.Group(); f(g); if (i === 3) g.children.forEach(c => c.position.y += .38); return g; });
-  const perch = new T.Group(); perch.position.y = TOP - .12; tree.add(perch); let pop = 1; const crown = () => { perch.clear(); if (state.t) perch.add(tops[state.t - 1]()); }; crown();
+  const perch = new T.Group(); perch.position.y = TOP - .12; tree.add(perch); let pop = 1; const crown = () => { perch.clear(); if (state.t) perch.add(toppers[state.t - 1]()); }; crown();
   ticks.push((t, dt) => { pop = Math.min(1, pop + dt * 2.2); perch.scale.setScalar(pop < 1 ? Math.max(.01, Math.sin(pop * 2.2) * 1.2) : 1); perch.rotation.y = Math.sin(t * .7) * .4; });
 
   // ---------- hanging ornaments ----------
@@ -81,7 +101,9 @@ export function createTree({ environment, onEvent }) {
     P.drags.push(g); if (hung.length > MAX) remove(hung[0]); return h;
   }
   ticks.push((t, dt) => { for (let i = hung.length - 1; i >= 0; i--) { const h = hung[i]; if (h.off) { h.off -= dt * 2.5; h.g.position.y -= dt * 3; h.g.scale.setScalar(Math.max(.01, h.off)); if (h.off <= 0) { remove(h); save(); } continue; } h.pop = Math.min(1, h.pop + dt * 3.2); h.sw = Math.max(0, h.sw - dt * .7); h.g.scale.setScalar(h.pop < 1 ? Math.max(.01, Math.sin(h.pop * 2.2) * 1.2) : 1); h.v.rotation.z = Math.sin(t * 9 + h.ph) * h.sw * .5; } });
-  state.o.forEach(o => hang(...o)); let done = false; const finished = () => state.s === 5 && state.t > 0 && hung.length >= 10; done = finished();
+  state.o.forEach(o => hang(...o)); let done = false, saved = localStorage.getItem(KEY);
+  // She may have hung something on the tree in Santa's room since she was last here.
+  P.enter = () => { if (localStorage.getItem(KEY) === saved) return; while (hung.length) remove(hung[0]); load().o.forEach(o => hang(...o)); }; P.leave = () => { saved = localStorage.getItem(KEY); }; const finished = () => state.s === 5 && state.t > 0 && hung.length >= 10; done = finished();
   function check() { save(); if (done || !finished()) return; done = true; setTimeout(() => { for (const [x, y] of [[0, 4.1], [-.8, 2.2], [.8, 1.6]]) sparkle(x, y, .8); onEvent('treedone'); setTimeout(() => onEvent('star'), 900); }, 1300); }
   const add = (kind, at) => { hang(kind, ...at, turnOf++ % COLORS.length, true); onEvent('tree'); check(); };
   // For a tap: the emptiest of a few random places on the front of the tree.
@@ -100,7 +122,7 @@ export function createTree({ environment, onEvent }) {
   const post = x => { const g = new T.Group(); g.position.set(x, 0, .95); scene.add(g); mesh(new T.CylinderGeometry(.07, .07, 1.7, 16), new T.MeshStandardMaterial({ map: candy, roughness: .35 }), 0, .85, 0, g); mesh(new T.CylinderGeometry(.27, .22, .07, 26), wood, 0, 1.72, 0, g); return g; };
   const reel = post(-1.2), drum = new T.Group(); drum.position.set(0, 2.05, 0); reel.add(drum); const hub = mesh(new T.CylinderGeometry(.16, .16, .3, 20), mat(0x1d5a3a, .7), 0, 0, 0, drum); hub.rotation.x = Math.PI / 2; for (const z of [-.17, .17]) { const w = mesh(new T.TorusGeometry(.27, .035, 8, 28), mat(0xc21f35, .4), 0, 0, z, drum); w.castShadow = false; } for (let i = 0; i < 20; i++) { const a = i / 20 * tau; ball(.042, new T.MeshBasicMaterial({ color: hues[i % 5], toneMapped: false }), Math.cos(a) * .2, Math.sin(a) * .2, -.1 + (i % 3) * .1, drum).castShadow = false; }
   let spin = 0; ticks.push((t, dt) => { spin = Math.max(0, spin - dt); drum.rotation.z += dt * (spin ? 9 : .25); }); tap(reel, 'reel', () => { spin = 1.3; if (state.s < 5) state.s++; else state.m = (state.m + 1) % 4; check(); });
-  const stand = post(1.2), next = new T.Group(); next.position.set(0, 1.8, 0); stand.add(next); const offer = () => { next.clear(); const g = tops[state.t % 4](); g.scale.setScalar(.72); next.add(g); }; offer(); ticks.push(t => { next.rotation.y = Math.sin(t) * .5; next.position.y = 1.82 + Math.sin(t * 2) * .03; });
+  const stand = post(1.2), next = new T.Group(); next.position.set(0, 1.8, 0); stand.add(next); const offer = () => { next.clear(); const g = toppers[state.t % 4](); g.scale.setScalar(.72); next.add(g); }; offer(); ticks.push(t => { next.rotation.y = Math.sin(t) * .5; next.position.y = 1.82 + Math.sin(t * 2) * .03; });
   tap(stand, 'topper', () => { state.t = state.t % 4 + 1; crown(); pop = 0; offer(); sparkle(0, TOP, Z + .4); check(); });
   return P;
 }

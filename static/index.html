@@ -30,6 +30,9 @@
   <button id="list" class="side"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 8h26v32a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4z" fill="#fff7e8"/><rect x="7" y="4" width="34" height="8" rx="4" fill="#d9a441"/><path d="m16 21 3 3 5-6M16 32l3 3 5-6" fill="none" stroke="#1d5a3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 22h5M28 33h5" stroke="#a5121f" stroke-width="3" stroke-linecap="round"/></svg><span>Santa's list</span></button>
 </nav>
 <input id="file" type="file" accept="image/*" hidden>
+<input id="shot" type="file" accept="image/*" capture="environment" hidden>
+<button id="days" hidden><b id="daysLeft"></b><span id="daysWord">sleeps</span></button>
+<button id="toSanta" hidden>Give them to Santa</button>
 <button id="gear" aria-label="Grown-ups: press and hold" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg></button>
 <button id="music" class="round" aria-pressed="true" aria-label="Turn the music off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.8V5.2l12-2.7v12.5a3 3 0 1 1-2-2.8V7.3L9 9.1z" fill="currentColor"/><path class="slash" d="M4 3l17 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -46,12 +49,14 @@
   <g id="i-match"><rect x="3" y="9" width="23" height="30" rx="4" fill="#c21f35" transform="rotate(-8 14 24)"/><path d="M13 10v29M4 25h22" stroke="#ffd36a" stroke-width="4" transform="rotate(-8 14 24)"/><rect x="22" y="9" width="23" height="30" rx="4" fill="#fff" stroke="#d3b376" stroke-width="2" transform="rotate(7 33 24)"/><path d="M34 15l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z" fill="#ffc861" stroke="#d9912b"/></g>
   <g id="i-bells"><path d="M24 6c-11 0-9 16-15 26h30C33 22 35 6 24 6z" fill="#f0b23c"/><path d="M8 32h32v5H8z" fill="#d9912b"/><circle cx="24" cy="41" r="4.5" fill="#8a5a1e"/><circle cx="24" cy="5" r="3" fill="#d9912b"/><path d="M4 12c-2 4-2 8 0 12M44 12c2 4 2 8 0 12" fill="none" stroke="#a5121f" stroke-width="3" stroke-linecap="round"/></g>
   <g id="i-dress"><path d="M11 16h26l-1 5H12z" fill="#c21f35"/><path d="M14 3h20v14H14z" fill="#26303f"/><path d="M7 17h34v4H7z" fill="#26303f"/><path d="M14 12h20v4H14z" fill="#c21f35"/><path d="M24 35 9 27v16zM24 35l15-8v16z" fill="#3d78d6"/><circle cx="24" cy="35" r="4" fill="#ffd36a"/></g>
+  <g id="i-story"><path d="M3 9c8-3 15-2 21 3 6-5 13-6 21-3v30c-8-3-15-2-21 3-6-5-13-6-21-3z" fill="#a5121f"/><path d="M6 8c7-2 13-1 18 4v26c-5-5-11-6-18-4zM42 8c-7-2-13-1-18 4v26c5-5 11-6 18-4z" fill="#fff"/><path d="M10 15c4-1 7 0 10 2M10 22c4-1 7 0 10 2M38 15c-4-1-7 0-10 2" fill="none" stroke="#c9a979" stroke-width="2.4" stroke-linecap="round"/><path d="M33 20l2 4 4 .6-3 3 .8 4.4-3.8-2-3.8 2 .8-4.4-3-3 4-.6z" fill="#ffc861"/></g>
   <g id="i-draw"><path d="M24 5C11 5 3 14 3 25s9 18 18 18c5 0 4-4 3-6-2-5 1-8 6-8h7c5 0 8-3 8-7C45 11 35 5 24 5z" fill="#d9a066"/><circle cx="14" cy="20" r="4" fill="#d8283a"/><circle cx="24" cy="13" r="4" fill="#f2c230"/><circle cx="35" cy="18" r="4" fill="#3f9a45"/><circle cx="13" cy="31" r="4" fill="#2f7fc0"/></g>
 </defs></svg>
 <div id="side" hidden>
   <button id="go"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z" fill="#fff7e8"/><path d="M17 7v29M31 12v29" stroke="#d9a441" stroke-width="2.5"/><path d="M11 30c5-9 9 3 14-6s6-6 11-8" fill="none" stroke="#a5121f" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/></svg><span>Let's play</span></button>
   <button id="stars"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-star"/></svg><span id="starCount">0</span></button>
 </div>
+<button id="stopStory" hidden>Stop the story</button>
 <figure id="snap" hidden><img alt="The picture you showed Santa"></figure>
 
 <form id="door">
@@ -81,6 +86,8 @@
     <button data-to="bells"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-bells"/></svg><b>Bells</b></button>
     <button data-to="dress"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-dress"/></svg><b>Dress up</b></button>
     <button data-to="draw"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-draw"/></svg><b>Draw</b></button>
+    <button data-to="bake" class="half"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-kitchen"/></svg><b>Frost cookies</b></button>
+    <button data-to="story" class="half"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-story"/></svg><b>Story time</b></button>
   </div>
   <button id="closeMap">Stay here</button>
 </dialog>
@@ -94,10 +101,40 @@
   <button id="showDraw">Show Santa</button>
 </dialog>
 
+<dialog id="hang" aria-label="Hang up your picture">
+  <h2>Where shall we hang it?</h2>
+  <img id="hangNew" alt="Your new picture">
+  <div id="walls">
+    <button data-hang="room"><i><img alt="" hidden></i><b>Santa's fireplace</b></button>
+    <button data-hang="kitchen"><i><img alt="" hidden></i><b>Mrs. Claus's kitchen</b></button>
+    <button data-hang="shop"><i><img alt="" hidden></i><b>The elves' workshop</b></button>
+  </div>
+  <button id="moreDraw">Keep drawing</button>
+</dialog>
+
+<dialog id="count" aria-labelledby="countTitle">
+  <h2 id="countTitle"></h2>
+  <div id="doors"></div>
+  <p id="countJob"></p><p id="countHow"></p>
+  <button id="countGo" hidden>Let's go!</button><button id="closeCount">Close</button>
+</dialog>
+
+<dialog id="cam" aria-label="Show Santa a picture">
+  <h2>Show Santa</h2>
+  <div id="camBox"><video id="camView" playsinline muted></video></div>
+  <p id="camNote" role="status"></p>
+  <div id="camRow"><button id="camPick">My photos</button><button id="camSnap" aria-label="Take the picture"></button><button id="camTurn">Turn around</button></div>
+  <button id="camPhone">Use the phone's camera</button>
+  <button id="camClose">Close</button>
+</dialog>
+
 <dialog id="book" aria-label="Sticker book">
   <h2>My stickers</h2>
   <p id="bookNote"></p>
   <ul id="stickers"></ul>
+  <h2>Where was Peppermint?</h2>
+  <p id="elfNote"></p>
+  <ul id="elfList"></ul>
   <button id="closeBook">Close the book</button>
 </dialog>
 
